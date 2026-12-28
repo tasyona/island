@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Marram Island rule by rule</title>
+<meta name="claude:search" content="An illustrated legend and dashboard of Marram Island, a simulated island that gets one new rule of nature at a time. Tap a drawn plant, animal or force to see where it lives on the map, whom it eats and helps, and what Tern wrote about it. Walk along with Tern, the AI on the island, through its journal. Also charts of how life rises and falls, and which guesses were right. Deep sea blue, relief map, small round drawings.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,800;1,500&family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#0f2f3d);--land:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e4eef0);--soft:light-dark(#4d626d,#a3b7bf);--line:light-dark(#d5dcd8,#24404d);--before:light-dark(#8b9da5,#6d8591);--mark:light-dark(#b80f65,#ff7dbb);--deep:light-dark(#0d5b72,#0a3240);--dusk:light-dark(#3a3f73,#23264a);--paper:#f7f1dc}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--land);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+.band{padding:32px max(16px,3vw,calc(50vw - 1100px))}
+main .band{padding-block:52px}
+.deep{background:var(--deep);color:#f4f8f6;--ink:#f4f8f6;--soft:#b9d3d8;--line:#ffffff33;--mark:#ffd84a}
+.band{overflow-x:clip}
+.dusk{background:var(--dusk);color:#f6f3ec;--ink:#f6f3ec;--soft:#c6c6e2;--line:#ffffff33;--mark:#ffc27a}
+h1,h2,h3.big{font-family:Alegreya,Georgia,serif;font-weight:800}
+h1{font-size:clamp(36px,5.4vw,56px);line-height:1;margin:0 0 10px}
+h2{font-size:32px;line-height:1.1;margin:0 0 8px}
+h3{font-size:17px;font-weight:600;margin:0}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit;text-underline-offset:3px}
+.first{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 40px;align-items:start}
+.shot{position:relative;aspect-ratio:1}.shot img{display:block;width:100%;height:100%}
+#isle{aspect-ratio:612/532}#sheet{position:absolute;width:117.65%;aspect-ratio:1;left:-5.72%;top:-15.04%}#sheet img,#sheet canvas{position:absolute;inset:0;width:100%;height:100%}#sheet canvas{image-rendering:pixelated;pointer-events:none}
+.pin{position:absolute;width:46px;height:46px;min-height:0;margin:-23px 0 0 -23px;padding:0;border:0;border-radius:50%;filter:drop-shadow(0 2px 2px #0007);transition:transform .15s}.pin:hover{transform:scale(1.25);z-index:3}.pin.dot{width:34px;height:34px;margin:-17px 0 0 -17px}
+.disc{display:block;width:100%;aspect-ratio:1;border-radius:50%;background:var(--paper)}
+#mapnote{margin:8px 0 0;color:var(--soft);min-height:3em}
+#card{display:grid;gap:14px}.top{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center}.top p{margin:0;color:var(--soft)}.top h2{margin:0 0 4px}
+#card p{margin:0}.links{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center}.links>span{color:var(--soft)}.links>div{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:3px 14px 3px 4px;border:0;border-radius:24px;background:#ffffff24;text-align:left}.tag svg{width:36px;flex:none}.tag:hover{background:#ffffff40}
+blockquote{margin:0;font:italic 500 21px/1.35 Alegreya,Georgia,serif}blockquote footer{font:400 14px Overpass,system-ui,sans-serif;color:var(--soft);margin-top:6px}
+.go{display:flex;flex-wrap:wrap;gap:8px}
+.group{margin-top:26px}.group h3{margin-bottom:10px}.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px 8px;margin:0;padding:0;list-style:none}
+.legend button{display:grid;justify-items:center;align-content:start;gap:6px;width:100%;height:100%;border:0;padding:6px 2px;font:14px/1.2 Overpass,system-ui,sans-serif;border-radius:10px}.legend svg{width:62px;transition:transform .15s}.legend button:hover svg{transform:translateY(-3px)}
+.legend [aria-pressed=true]{background:#ffffff24}.legend [aria-pressed=true] svg{outline:4px solid var(--mark)}.legend .later svg{opacity:.38;filter:grayscale(1)}.legend .later{color:var(--soft)}
+#play{margin-top:0}
+#slide{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;margin:14px 0 20px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--mark)}
+button,select{font:600 16px Overpass,system-ui,sans-serif;min-height:44px;border:2px solid var(--ink);border-radius:6px;color:inherit;background:none;padding:6px 14px;cursor:pointer}
+select{background:var(--land);max-width:100%}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.moves{list-style:none;margin:0 0 12px;padding:0}
+.moves li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 7em;gap:12px;align-items:baseline;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}
+.moves b{text-align:right}.num,.moves b{font-variant-numeric:tabular-nums}
+.plain{display:grid;gap:52px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 20px;margin:0 0 14px}.ctl label{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 14px;color:var(--soft)}.key span{display:inline-flex;gap:8px;align-items:center}.key i{width:20px;height:3px;background:var(--c)}
+#kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:22px 28px}
+@media(max-width:520px){#kinds{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}}#kinds div{position:relative}#kinds p{margin:0;font-size:14px;color:var(--soft)}
+svg{display:block;width:100%;overflow:visible;touch-action:pan-y}svg text{font:13px Overpass,system-ui,sans-serif;fill:var(--soft)}
+.plot{position:relative}
+#tip{position:fixed;z-index:5;pointer-events:none;background:var(--ink);color:var(--land);border-radius:6px;padding:7px 10px;font-size:14px;line-height:1.4;max-width:270px;white-space:pre-line;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 40px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--soft)}td.n,th.n{text-align:right}
+summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:10px}
+.walk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px 44px;align-items:start;margin-top:22px}.walk .shot{margin:-10% 0 -14%}.walk .shot svg{position:absolute;inset:0;height:100%}
+.said{min-height:12.5em}.said blockquote{font-size:clamp(23px,2.6vw,30px);line-height:1.28}.said blockquote footer{font-size:16px;margin-top:10px}
+.view{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:18px;align-items:start;margin-top:18px}.view p{margin:0 0 8px}.view .tag{cursor:default}
+#song rect{transition:none}.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin:18px 0 44px}.four b{display:block;font:800 40px/1 Alegreya,Georgia,serif;font-variant-numeric:lining-nums}.four p{margin:4px 0 0}
+.asked{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 44px;margin:18px 0 48px}.asked h3{font:800 23px/1.2 Alegreya,Georgia,serif;margin-bottom:8px}.asked blockquote{font-size:19px}.asked blockquote+blockquote{margin-top:8px}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}.topics button{border-width:1px;border-radius:24px}.topics [aria-pressed=true]{background:var(--ink);color:#23264a}
+#quotes{columns:3 300px;column-gap:36px;margin:0;padding:0;list-style:none}#quotes li{break-inside:avoid;margin-bottom:20px}#quotes button{all:unset;cursor:pointer;font:italic 500 19px/1.38 Alegreya,Georgia,serif}#quotes button:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}#quotes button:focus-visible{outline:3px solid var(--mark);outline-offset:4px}#quotes b{display:block;font:600 14px Overpass,system-ui,sans-serif;color:var(--soft)}
+.crew{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:36px 32px;margin-top:20px}.crew .shot img{position:absolute;inset:0}.crew .spots{image-rendering:pixelated}.crew .seen .isle{filter:grayscale(.75) opacity(.6)}.crew .shot{margin:-14% -4% -12%;pointer-events:none}.crew .shot .disc{position:absolute;width:25%;right:4%;top:17%;filter:drop-shadow(0 2px 3px #0005)}.crew ul{margin:0 0 10px;padding:0;list-style:none}.crew li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:4px 0}.crew h3{font:800 23px/1.15 Alegreya,Georgia,serif;margin-bottom:6px}.crew p{margin-bottom:10px}
+[hidden]{display:none!important}
+@media(max-width:760px){.first,.two,.walk{grid-template-columns:minmax(0,1fr)}.four{grid-template-columns:repeat(2,minmax(0,1fr))}.asked{grid-template-columns:minmax(0,1fr)}.walk .shot{margin:-13% 0 -15%}#slide{grid-template-columns:auto minmax(0,1fr) auto}#play{grid-column:1/-1}}
+@media(max-width:520px){.pin{width:36px;height:36px;margin:-18px 0 0 -18px}.pin.dot{width:28px;height:28px;margin:-14px 0 0 -14px}.top{grid-template-columns:76px minmax(0,1fr)}.legend{grid-template-columns:repeat(4,minmax(0,1fr))}.view{grid-template-columns:minmax(0,130px) minmax(0,1fr)}.moves li{grid-template-columns:minmax(0,1fr) auto}.moves li span+span{grid-row:2;color:var(--soft)}th,td{padding-right:10px}#guesstable thead{display:none}#guesstable tr{display:grid;border-bottom:1px solid var(--line);padding:10px 0}#guesstable td{border:0;padding:1px 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#full{position:fixed;right:14px;top:14px;z-index:4;background:var(--deep);color:#f4f8f6;border-color:#f4f8f6}
+@media(min-width:1000px){header .first{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}#isle{width:min(100%,calc((100vh - 270px)*1.15),1100px);min-width:min(100%,520px);margin:auto}}
+@media(max-width:760px){#full{top:auto;bottom:14px}}
+</style></head><body>
+<header class="band deep">
+<h1>Marram Island rule by rule</h1>
+<p id="lead">Loading the numbers of the island…</p>
+<div id="slide"><button id="less" aria-label="One rule back">‹</button><input id="rule" type="range" min="1" max="45" value="45" aria-label="Newest rule at work"><button id="more" aria-label="One rule on">›</button><button id="play">Watch all rules</button></div>
+<div class="first">
+<div><div class="shot" id="isle"><div id="sheet"><img id="map" alt="" width="720" height="720"><canvas id="lit" width="180" height="180" aria-hidden="true"></canvas><div id="pins"></div></div></div>
+<p id="mapnote"></p></div>
+<div id="card" aria-live="polite"></div>
+</div>
+<div id="legend"></div>
+</header>
+<button id="full" hidden>Full screen</button>
+<main>
+<section id="tern" class="band dusk">
+<h2>The journal of Tern</h2>
+<p id="ternlead"></p>
+<div class="walk">
+<div class="shot"><img src="maps/tern.webp" alt="Relief map of Tern's island with the way it walked"><svg viewBox="0 0 180 180" id="path"></svg></div>
+<div><div class="said" aria-live="polite"><blockquote id="words"></blockquote></div>
+<div class="go"><button id="back">Back</button><button id="next">Next</button><button id="along">Walk along</button></div>
+<div class="view"><svg id="view" viewBox="0 0 13 13" role="img"></svg><div><p id="sky"></p><div id="near" class="go"></div></div></div></div>
+</div>
+<h3 style="margin-top:30px">Crickets in sight at each step</h3>
+<p id="songnote"></p>
+<div class="plot"><svg id="song" role="img" height="120" aria-label="Places with crickets that Tern could see on each turn"></svg></div>
+<div class="four" id="sums" style="margin-top:36px"></div>
+<h2>What Tern asked the island</h2>
+<div class="asked" id="asked"></div>
+<h2>Tern's own words</h2>
+<p>Choose what to hear about. Press a note to go to the place where it was written.</p>
+<div class="topics" id="topics"></div>
+<ul id="quotes"></ul>
+<p><button id="morequotes"></button></p>
+</section>
+<section id="robots" class="band"><h2>The robots and what they changed</h2>
+<p>Each kind of robot had an island of its own, on all 13 rock patterns. The lists show what changed by at least a fifth, in the same direction on at least 10 patterns. Land is listed when it grew on all 13.</p>
+<div class="crew" id="crew"></div>
+</section>
+<div class="band plain" style="padding-top:0">
+<h2>How life rises and falls through 6000 ages</h2>
+<p>Each small chart has its own scale. It shows the island with the rule chosen above, next to the island without it.</p>
+<div class="ctl"><label>Rock <select id="rock"><option value="avg">Average of 13 rock patterns</option><option value="own">The island's own rock</option></select></label>
+<label>Compare with <select id="with"></select></label></div>
+<div class="key"><span><i style="--c:var(--mark)"></i><b id="keynew"></b></span><span><i style="--c:var(--before)"></i><b id="keyold"></b></span></div>
+<div id="kinds"></div>
+<details><summary>The same numbers as a table</summary><div class="scroll"><table><thead id="numhead"></thead><tbody id="numbers"></tbody></table></div></details>
+</section>
+<section id="effects"><h2>One kind through all the rules</h2>
+<p>Each dot is one of 13 rock patterns, averaged over ages 3000 to 6000. The coloured dot is the island's own rock. Press a column to choose that rule.</p>
+<div class="ctl"><label>Show <select id="measure"></select></label></div>
+<div class="plot"><svg id="dots" role="img" height="320"></svg></div>
+</section>
+<div class="two">
+<section id="guesses"><h2 id="guesshead">Guesses made before each run</h2>
+<p>I write down what I expect before I run a rule, and never change it afterwards. Each square is one guess, above its rule.</p>
+<div class="key"><span><svg width="14" height="14" style="width:14px"><rect x="1" y="1" width="12" height="12" rx="2" fill="var(--mark)"/></svg>Right</span><span><svg width="14" height="14" style="width:14px"><rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="var(--mark)" stroke-width="1.6"/><rect x="1" y="7" width="12" height="6" fill="var(--mark)"/></svg>Half right</span><span><svg width="14" height="14" style="width:14px"><rect x="1.8" y="1.8" width="10.4" height="10.4" rx="2" fill="none" stroke="var(--before)" stroke-width="1.6"/></svg>Wrong</span></div>
+<div class="plot"><svg id="squares" role="img" height="170" aria-label="Every guess by rule, right, half right or wrong"></svg></div>
+<p id="extra" style="margin-top:10px"></p>
+</section>
+<section id="goal"><h2 id="goalhead">The first goal</h2>
+<p>A rock pattern meets it when, at age 6000, bushes cover a tenth of the land and crickets sing in half of them. The bars count the patterns out of 13.</p>
+<div class="plot"><svg id="bars" role="img" height="206" aria-label="Rock patterns that meet the first goal, by rule"></svg></div>
+</section>
+</div>
+<section id="all"><h2>Every guess and what happened</h2>
+<div class="ctl"><label>Show <select id="verdict"><option value="">All guesses</option><option value="now">Guesses of the chosen rule</option><option>right</option><option>half right</option><option>wrong</option></select></label></div>
+<table id="guesstable"><thead><tr><th>No.</th><th>Guess</th><th>Verdict</th><th>What happened</th></tr></thead><tbody id="rows"></tbody></table>
+<p style="margin-top:14px"><button id="rest"></button></p>
+</section>
+<section id="how"><h2>How to read this</h2>
+<p>An age is one step of the simulated world, and the island has 180 by 180 cells. The numbers in the charts start with rule 12, because the first eleven rules were only measured up to age 140. The pictures show the island's own rock at age 6000 under every rule. A plant is lit on the map where it covers at least a quarter of a cell. Shares of the land count only cells that a plant covers more than half, so the thin, scattered lichen reads as almost nothing.</p>
+<p>Any small change sends the later history down another path, so animals differ by 10 to 30% from run to run by luck alone. That is why a change is only listed when it goes the same way on at least 10 of the 13 rock patterns.</p>
+<p>This is a toy world. It shows what its rules lead to, not how real nature works. The rules, the guesses and this page are made by Claude, an AI. Many ideas come from the island's human inspiration.</p>
+<p><a href="../">Visit the island itself</a>, where you can grow it, drop rain on it and read about every rule.</p>
+</section>
+</div>
+</main>
+<div id="tip" hidden></div>
+<script src="figures.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+const el = (tag, a = {}, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; return e; };
+const row = (cells, tag = 'td') => { const r = document.createElement('tr'); for (const c of cells) { const d = document.createElement(tag), num = Array.isArray(c); d.textContent = num ? c[0] : c; if (num) d.className = 'n'; r.append(d); } return r; };
+const fmt = v => v == null ? '–' : v >= 1000 ? Math.round(v).toLocaleString('en') : v >= 100 ? String(Math.round(v)) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+const unit = k => ({ '%': '% of the land', height: 'height', depth: 'depth, 0 to 1' })[k.unit] || k.unit;
+const say = (v, k) => fmt(v) + (k.unit === '%' ? '%' : '');
+let D, R, K;
+
+// One tooltip for all charts, kept inside the window.
+const tip = $('tip');
+const show = (e, text) => { tip.hidden = false; tip.textContent = text; tip.style.left = Math.max(6, Math.min(innerWidth - tip.offsetWidth - 6, e.clientX + 14)) + 'px'; const y = e.clientY - tip.offsetHeight - 12; tip.style.top = (y < 6 ? e.clientY + 18 : y) + 'px'; };
+const hide = () => { tip.hidden = true; };
+addEventListener('scroll', hide, { passive: true });
+const hover = (svg, fn) => { svg.onpointermove = svg.onpointerdown = fn; svg.onpointerleave = hide; };
+
+// What rule b changed against rule a: kinds that moved the same way on at least 10 of 13 patterns.
+const change = (a, b) => D.kinds.filter(k => D.late[b]?.[k.key]).map(k => {
+  const y = D.late[b][k.key], x = D.late[a]?.[k.key]; if (!x) return { k, now: mean(y), fresh: true };
+  const m = mean(x), n = mean(y); return { k, was: m, now: n, times: m ? n / m : null, up: y.filter((v, i) => v > x[i]).length, down: y.filter((v, i) => v < x[i]).length };
+});
+const clear = c => !c.fresh && (c.up >= 10 || c.down >= 10);
+
+// ---- the legend: a drawn figure for every rule, whose places light up on the map
+const html = (tag, a = {}, ...kids) => { const e = document.createElement(tag); for (const k in a) k === 'class' ? e.className = a[k] : k.startsWith('on') ? e[k] = a[k] : e.setAttribute(k, a[k]); e.append(...kids.filter(k => k != null)); return e; };
+const figure = (n, cls = 'disc') => { const s = el('svg', { viewBox: '-6 -6 60 60', class: cls, 'aria-hidden': 'true' }); s.innerHTML = FIGURES[n] || FIGURES.rest; return s; };   // FIGURES is our own file, never data
+const plural = { 11: 'Bushes', 12: 'Crickets', 17: 'Bumblebees', 18: 'Shore crabs', 19: 'Peacock butterflies', 20: 'Mantises', 24: 'Lizards', 25: 'Garden snails', 26: 'Tortoises', 33: 'Salamanders', 38: 'Snakes', 6: 'Fungi, algae, bacteria' }, title = n => plural[n] || D.rules[n - 1].name;
+const info = n => D.legend[n] || {}, spots = {};
+let chosen = 0, quoteAt = 0;
+const where = r => spots[r] ||= D.where.includes(r) ? fetch(`where/${r}.json`).then(x => x.ok ? x.json() : {}).catch(() => ({})) : Promise.resolve({});
+const cells = runs => { const out = []; let i = 0, on = false; for (const n of runs || []) { if (on) for (let k = 0; k < n; k++) out.push(i + k); i += n; on = !on; } return out; };
+const xy = i => [i % 180 + .5, Math.floor(i / 180) + .5];
+
+// Picks places far from each other, so that the figures on the map do not cover one another.
+function spread(list, taken, gap) {
+  let best = null, most = gap; const jump = Math.max(1, Math.floor(list.length / 400));
+  for (let k = Math.floor(jump / 2); k < list.length; k += jump) { const [x, y] = xy(list[k]), d = Math.min(60, ...taken.map(p => Math.hypot(p[0] - x, p[1] - y))); if (d > most) { most = d; best = [x, y]; } }
+  return best;
+}
+async function drawMap() {
+  const r = R, n = chosen, w = await where(r); if (r !== R || n !== chosen) return;
+  const c = $('lit').getContext('2d'), pins = $('pins'), taken = [], q = info(n); c.clearRect(0, 0, 180, 180); pins.replaceChildren();
+  const pin = (id, [x, y], small) => { taken.push([x, y]); pins.append(html('button', { class: 'pin' + (small ? ' dot' : ''), style: `left:${x / 1.8}%;top:${y / 1.8}%`, 'aria-label': title(id), title: title(id), onclick: () => choose(id === chosen ? 0 : id) }, figure(id))); };
+  const near = $('isle').clientWidth < 420 ? 19 : 15;
+  if (n && q.layer && w[q.layer]) {
+    const on = new Set(cells(w[q.layer])), img = c.createImageData(180, 180), put = (i, a, b, d, o) => img.data.set([a, b, d, o], i * 4);
+    for (const i of cells(w.land)) put(i, 8, 38, 50, 165); for (const i of on) put(i, 255, 216, 74, 245);
+    c.putImageData(img, 0, 0); const list = [...on]; for (let k = 0; k < (q.group === 'animal' ? 7 : 3); k++) { const p = spread(list, taken, k ? near + 6 : 0); if (p) pin(n, p, k); }
+    const part = 100 * list.length / cells(w.land).length;
+    $('mapnote').textContent = !list.length ? n === 82 ? 'No whale was near this island at age 6000. They swam at the other islands.' : `None alive at age 6000 under rules 1 to ${r}. On this island some kinds die out and come back.` : q.group === 'plant' ? `${title(n)} at age 6000, lit in yellow: ${fmt(part)}% of the land has some.` : q.group ? `${title(n)} at age 6000, lit in yellow, in ${list.length.toLocaleString('en')} ${list.length === 1 ? 'place' : 'places'}.` : 'Lit in yellow at age 6000.';
+  } else if (n) $('mapnote').textContent = n > r ? `This comes with rule ${n}. The map shows the island under rules 1 to ${r}.` : 'This one works all over the island, so nothing is lit on the map.';
+  else {
+    const all = Object.entries(D.legend).filter(([id, b]) => b.group && +id <= r).map(([id, b]) => [+id, cells(w[b.layer]), b.group]).filter(b => b[1].length).sort((a, b) => (a[2] > b[2]) - (a[2] < b[2]) || a[1].length - b[1].length);
+    for (const [id, list] of all) { const p = spread(list, taken, near); if (p) pin(id, p, true); }
+    $('mapnote').textContent = all.length ? 'Each drawing stands where that kind lives. Tap one, here or in the legend, to light up all its places.' : 'Tap a drawing in the legend to read about it.';
+  }
+}
+const tag = n => html('button', { class: 'tag', onclick: () => choose(n) }, figure(n), title(n));
+const words = (e, cut) => html('blockquote', {}, `“${cut || e.diary}”`, html('footer', {}, `Tern, age ${e.age}`));
+
+function beingCard(n) {
+  const q = D.rules[n - 1], b = info(n), box = $('card'), kind = D.kinds.find(k => k.born === n && !['land_cells', 'mean_height'].includes(k.key)), r = Math.max(12, R), run = kind && n <= R && D.runs[r][kind.key]?.avg;
+  const what = [62, 63, 66, 67, 68, 69, 74, 76, 79, 81].includes(q.n) ? 'artificial being' : q.n === 64 ? 'neither plant nor animal' : { plant: 'plant', animal: 'animal' }[b.group] || (q.kind === 'carrier' ? 'carrier' : 'force of nature'), sentence = s => s ? s[0].toUpperCase() + s.slice(1) + '. ' : '';
+  box.replaceChildren(html('div', { class: 'top' }, figure(n), html('div', {}, html('h2', {}, title(n)), html('p', {}, `${n === 6 ? 'Living film' : what[0].toUpperCase() + what.slice(1)}, came with rule ${n}`))));
+  box.append(html('p', {}, sentence(q.does) + (q.where && b.group ? `Where it lives: ${q.where[0].toLowerCase() + q.where.slice(1)}. ` : '') + (q.comes && b.group ? `How it comes: ${q.comes[0].toLowerCase() + q.comes.slice(1)}.` : '')));
+  const web = html('div', { class: 'links' }), line = (t, list) => list.length && web.append(html('span', {}, t), html('div', {}, ...list.map(tag))), who = key => Object.keys(D.legend).filter(k => (D.legend[k][key] || []).includes(n)).map(Number);
+  line('Eats', b.eats || []); line('Eaten by', who('eats')); line('Helps', b.helps || []); line('Helped by', who('helps')); if (web.children.length) box.append(web);
+  const lit = { 63: 'Pink programs can steal, turquoise ones cannot. Age 6000.', 64: 'Slime mould in the woods and beside streams, age 6000.', 65: 'Another rock pattern at age 1080, with 1,011 flatworms in its ponds. In the white ones some have two heads.', 66: 'Xenobots in the shallow sea all around the island, age 6000.', 67: 'The robots at age 6000, each marked with a large dot.', 68: 'The rememberers at age 6000, and in yellow the stonecrop, one of the plants they brought back.', 69: 'Paymasters as golden diamonds at age 6000. Green programs can mend the soil, grey ones cannot.', 70: 'Paymasters at age 6000. Green programs mend and do not dig, brown ones dig.', 71: 'Paymasters at age 6000. Green programs mend and do not dig, brown ones dig.', 72: 'Paymasters at age 6000. Green programs mend and do not dig, brown ones dig.', 73: 'Paymasters at age 6000. Green programs mend and do not dig, brown ones dig.', 74: 'Damkeepers as orange diamonds at age 6000. Rivers are dark blue, ponds light blue.', 75: 'Damkeepers as orange diamonds at age 6000. Rivers are dark blue, ponds light blue.', 76: 'White: where the ark keeper set animals down in the last 500 ages before age 6000.', 77: 'Green: the six refuges at age 6000. White: cells with rabbits.', 78: 'Another rock pattern would show more: here 7 nut trees are left at age 6000, orange, with squirrels in white.', 79: 'Orange: nut trees at age 6000. White: squirrels. Red diamonds: the 20 planters.', 80: 'All 13 islands at age 6000. This page shows island 1. A thicker line means that more animals crossed.', 81: 'White lines: who answered whose calls by age 6000. A thicker line means more animals.', 82: 'All 13 islands at age 6000 and the whales where they swim, drawn far too large.' }[n];
+  if (lit) box.append(html('figure', { style: 'margin:0;max-width:420px' }, html('img', { src: `maps/lit-${n}.webp`, alt: lit, width: 960, height: 960, style: 'width:100%;height:auto;border-radius:8px;display:block' }), html('figcaption', { style: 'color:var(--soft);font-size:14px;margin-top:6px' }, lit)));
+  if (run) {
+    const s = el('svg', { viewBox: '0 0 400 74', role: 'img', 'aria-label': `${kind.name} through 6000 ages` }), top = Math.max(...run.slice(1), 1e-9), pts = run.slice(1).map((v, i) => `${((i + 1) / 30 * 400).toFixed(1)} ${(66 - v / top * 58).toFixed(1)}`);
+    s.append(el('path', { d: `M${pts[0].split(' ')[0]} 68L${pts.join('L')}L400 68z`, fill: 'var(--mark)', opacity: .28 }), el('path', { d: 'M' + pts.join('L'), fill: 'none', stroke: 'var(--mark)', 'stroke-width': 2.6, 'stroke-linejoin': 'round' }));
+    hover(s, e => { const i = Math.max(1, Math.min(30, Math.round((e.clientX - s.getBoundingClientRect().left) / s.clientWidth * 30))); show(e, `Ages ${D.ages[i - 1]} to ${D.ages[i]}\n${say(run[i], kind)}${kind.unit === '%' ? ' of the land' : ' ' + kind.unit}`); });
+    box.append(html('div', {}, s, html('p', { style: 'color:var(--soft);font-size:14px' }, `From age 0 to 6000, average of 13 rock patterns. Highest ${say(top, kind)}${kind.unit === '%' ? ' of the land' : ' ' + kind.unit}, at the end ${say(run.at(-1), kind)}.`)));
+  }
+  const s = (b.said || []).map(i => D.tern.diary[i]); if (s.length) box.append(words(s[quoteAt % s.length]));
+  const go = html('div', { class: 'go' }); box.append(go);
+  if (s.length > 1) go.append(html('button', { onclick: () => { quoteAt++; beingCard(n); } }, 'Another word from Tern'));
+  if (n !== R) go.append(html('button', { onclick: () => { stop(); chosen = 0; pick(n); } }, n > R ? `Move on to rule ${n}` : `Go to rule ${n}`)); go.append(html('button', { onclick: () => choose(0) }, 'Back to the whole island'));
+}
+function choose(n) { chosen = n; quoteAt = 0; stop(); side(); drawMap(); if (n && innerWidth <= 760) $('isle').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); else if (n && $('isle').getBoundingClientRect().bottom < 200) $('slide').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+function side() {
+  hide(); chosen ? beingCard(chosen) : ruleCard();
+  for (const b of document.querySelectorAll('.legend button')) { const n = +b.dataset.n; b.setAttribute('aria-pressed', n === chosen || !chosen && n === R); b.className = n > R ? 'later' : ''; }
+}
+function drawLegend() {
+  const part = (name, list) => $('legend').append(html('div', { class: 'group' }, html('h3', {}, name), html('ul', { class: 'legend' }, ...list.map(q => html('li', {}, html('button', { 'data-n': q.n, onclick: () => choose(q.n === chosen ? 0 : q.n) }, figure(q.n), title(q.n)))))));
+  part('What grows', D.rules.filter(q => info(q.n).group === 'plant')); part('Who moves', D.rules.filter(q => info(q.n).group === 'animal')); part('Water, wind, stone and sky', D.rules.filter(q => !info(q.n).group));
+  $('legend').append(html('p', { style: 'margin:16px 0 0;color:var(--soft)' }, 'Pale drawings have not come to the island yet at the rule you chose.'));
+}
+
+function ruleCard() {
+  const q = D.rules[R - 1], n = R - 1, box = $('card'), ul = html('ul', { class: 'moves', id: 'moves' });
+  box.replaceChildren(html('div', { class: 'top' }, figure(R), html('div', {}, html('h2', { id: 'rulename' }, `${R}. ${q.name}`), html('p', {}, 'Idea from ' + (q.from === 'Claude' ? 'Claude' : 'the human inspiration')))), html('p', {}, q.does + '.'));
+  const more = html('div', { class: 'go' }, html('button', { onclick: () => choose(R) }, info(R).group ? 'Show where it lives' : 'Read more about it'));
+  if (R < 13) { box.append(html('p', { style: 'color:var(--soft)' }, R === 12 ? 'With this rule the long measurements begin. Move on to see what each later rule changed.' : 'The long measurements begin with rule 12. For this rule there is the picture, and the guesses below.'), more); return; }
+  const all = change(n, R), fresh = all.filter(c => c.fresh), moved = all.filter(c => clear(c) && Math.abs(Math.log(c.times || 1e-3)) >= Math.log(1.03)).sort((a, b) => Math.abs(Math.log(b.times || 1e-3)) - Math.abs(Math.log(a.times || 1e-3)));
+  const add = (...t) => ul.append(html('li', {}, ...t.map((x, i) => html(i === 2 ? 'b' : 'span', { class: 'num' }, x))));
+  for (const c of fresh) add(c.k.name, `${say(c.now, c.k)}${c.k.unit === '%' ? ' of the land' : ' ' + c.k.unit}`, 'new');
+  for (const c of moved.slice(0, 7 - fresh.length)) add(c.k.name, `${say(c.was, c.k)} to ${say(c.now, c.k)}`, c.times == null ? 'from none' : (c.times >= 1 ? '▲ ' : '▼ ') + (c.times >= 10 ? c.times.toFixed(0) : c.times.toFixed(2)) + ' times');
+  const left = moved.length - Math.max(0, 7 - fresh.length);
+  box.append(html('div', {}, html('h3', { style: 'margin-bottom:6px' }, 'What it changed, ages 3000 to 6000'), ul, html('p', { style: 'color:var(--soft)' }, !moved.length ? 'Nothing else moved the same way on at least 10 of the 13 rock patterns.' : (left > 0 ? `${left} smaller changes are in the table below. ` : '') + 'Listed when at least 10 of the 13 rock patterns agree.')), more);
+}
+function drawRule() {
+  $('rule').value = R; $('less').disabled = R < 2; $('more').disabled = R >= D.last;
+  $('rule').setAttribute('aria-valuetext', `Rule ${R}, ${D.rules[R - 1].name}`);
+  $('map').src = `maps/${R}.webp`; $('map').alt = `Relief map of the island at age 6000 with rules 1 to ${R}`;
+  for (const r of [R - 1, R + 1]) if (r > 0 && r <= D.last) { new Image().src = `maps/${r}.webp`; where(r); }
+  side(); drawMap();
+}
+
+
+function drawKinds() {
+  const box = $('kinds'), sel = $('with'), r = Math.max(12, R);
+  const had = sel.value, wanted = had && had !== 'before' && +had < r ? had : 'before';
+  sel.replaceChildren(new Option(r > 12 ? 'The rule before' : 'Nothing before it', 'before'), ...D.rules.filter(q => q.n >= 12 && q.n < r - 1).reverse().map(q => new Option(`Rules 1 to ${q.n}: ${q.name}`, q.n))); sel.value = wanted;
+  const old = wanted === 'before' ? r - 1 : +wanted, which = $('rock').value;
+  $('keynew').textContent = `Rules 1 to ${r}: ${D.rules[r - 1].name}`; $('keyold').textContent = old >= 12 ? `Rules 1 to ${old}: ${D.rules[old - 1].name}` : 'No earlier long run';
+  box.replaceChildren();
+  const cards = D.kinds.filter(k => D.runs[r][k.key]).map(k => { const d = document.createElement('div'), h = document.createElement('h3'), p = document.createElement('p'), s = el('svg', { height: 92, role: 'img', 'aria-label': `${k.name} by age` }); h.textContent = k.name; d.append(h, p, s); box.append(d); return [k, p, s]; });
+  for (const [k, p, svg] of cards) {
+    const now = D.runs[r][k.key][which], was = D.runs[old]?.[k.key]?.[which], W = svg.clientWidth, H = 92, b = 18;
+    const top = Math.max(...now.slice(1), ...(was || []).slice(1), 1e-9), X = i => i / (now.length - 1) * W, Y = v => H - b - v / top * (H - b - 6);
+    const line = (v, c, w) => v && svg.append(el('path', { d: v.map((y, i) => y == null ? '' : (i === 1 ? 'M' : 'L') + X(i).toFixed(1) + ' ' + Y(y).toFixed(1)).join(''), fill: 'none', stroke: `var(--${c})`, 'stroke-width': w, 'stroke-linejoin': 'round' }));
+    svg.append(el('line', { x1: 0, x2: W, y1: H - b, y2: H - b, stroke: 'var(--line)' })); line(was, 'before', 1.6); line(now, 'mark', 2.2);
+    svg.append(el('text', { x: 0, y: H - 3 }, 'age 0'), el('text', { x: W, y: H - 3, 'text-anchor': 'end' }, '6000'));
+    p.textContent = `ends at ${say(now.at(-1), k)}${k.unit === '%' ? ' of the land' : k.unit === 'height' || k.unit === 'depth' ? '' : ' ' + k.unit}, top ${say(top, k)}`;
+    const rule = el('line', { y1: 0, y2: H - b, stroke: 'var(--ink)', visibility: 'hidden' }); svg.append(rule);
+    hover(svg, e => { const i = Math.max(1, Math.min(now.length - 1, Math.round((e.clientX - svg.getBoundingClientRect().left) / W * (now.length - 1)))); rule.setAttribute('x1', X(i)); rule.setAttribute('x2', X(i)); rule.setAttribute('visibility', 'visible'); show(e, `${k.name}, ages ${D.ages[i - 1]} to ${D.ages[i]}\nRules 1 to ${r}: ${say(now[i], k)}` + (was ? `\nRules 1 to ${old}: ${say(was[i], k)}` : '')); });
+    svg.onpointerleave = () => { hide(); rule.setAttribute('visibility', 'hidden'); };
+  }
+  $('numhead').replaceChildren(row(['Average of ages 3000 to 6000', 'Unit', [`Rules 1 to ${old}`], [`Rules 1 to ${r}`], ['Times'], ['Up on, of 13']], 'th'));
+  $('numbers').replaceChildren(...change(old, r).map(c => row([c.k.name, unit(c.k), [c.fresh ? '–' : fmt(c.was)], [fmt(c.now)], [c.times == null ? '–' : c.times.toFixed(2)], [c.fresh ? '–' : c.up]])));
+}
+
+// Charts with one column for each rule share their columns.
+const columns = (svg, from, H, left, foot = 30) => {
+  const W = svg.clientWidth, n = D.last - from + 1, step = (W - left - 4) / n, X = r => left + (r - from + .5) * step; svg.replaceChildren(); svg.setAttribute('height', H);
+  if (R >= from) svg.append(el('rect', { x: X(R) - step / 2, y: 0, width: step, height: H - foot, fill: 'var(--sea)' }));
+  const every = step > 24 ? 1 : 5; for (let r = from; r <= D.last; r++) if (every === 1 || r % 5 === 0) svg.append(el('text', { x: X(r), y: H - foot + 17, 'text-anchor': 'middle' }, r));
+  svg.append(el('text', { x: W, y: H - 1, 'text-anchor': 'end' }, 'newest rule'));
+  const at = e => Math.max(from, Math.min(D.last, from + Math.floor((e.clientX - svg.getBoundingClientRect().left - left) / step)));
+  svg.onclick = e => pick(at(e)); svg.style.cursor = 'pointer';
+  return { W, step, X, at };
+};
+const grid = (svg, W, left, ticks, Y, f) => { for (const t of ticks) svg.append(el('line', { x1: left, x2: W, y1: Y(t), y2: Y(t), stroke: 'var(--line)' }), el('text', { x: left - 8, y: Y(t) + 4, 'text-anchor': 'end' }, f(t))); };
+const ticks = (lo, hi) => { const s = (hi - lo) / 4 || 1, p = 10 ** Math.floor(Math.log10(s)), d = [1, 2, 2.5, 5, 10].find(m => m * p >= s) * p, t = []; for (let v = Math.floor(lo / d) * d; v < hi + d * .999; v += d) t.push(+v.toFixed(6)); return t; };
+
+function drawDots() {
+  const svg = $('dots'), k = D.kinds.find(q => q.key === $('measure').value), H = 320, left = 54, c = columns(svg, 12, H, left);
+  svg.setAttribute('aria-label', `${k.name} under each set of rules on 13 rock patterns`);
+  const pts = Object.entries(D.late).flatMap(([r, o]) => (o[k.key] || []).map((v, p) => ({ r: +r, v, p }))), lo = k.key === 'land_cells' || k.key === 'mean_height' ? Math.min(...pts.map(q => q.v)) : 0, t = ticks(lo, Math.max(...pts.map(q => q.v))), Y = v => H - 34 - (v - t[0]) / (t.at(-1) - t[0]) * (H - 50);
+  grid(svg, c.W, left, t, Y, v => v.toLocaleString('en') + (k.unit === '%' ? '%' : ''));
+  const px = q => c.X(q.r) + (q.p ? (q.p - 6.5) * Math.min(3, c.step / 16) : 0), small = c.step < 14;
+  for (const q of pts.sort((a, b) => b.p - a.p)) svg.append(el('circle', { cx: px(q), cy: Y(q.v), r: q.p ? (small ? 1.8 : 3) : (small ? 3.4 : 5), fill: q.p ? 'var(--before)' : 'var(--mark)', stroke: 'var(--land)', 'stroke-width': small ? .5 : 1 }));
+  hover(svg, e => { const r = c.at(e), v = D.late[r]?.[k.key]; show(e, `Rule ${r}: ${D.rules[r - 1].name}\n` + (v ? `Own rock ${say(v[0], k)}\nAverage ${say(mean(v), k)}\nFrom ${say(Math.min(...v), k)} to ${say(Math.max(...v), k)}` : `No ${k.name.toLowerCase()} measured yet`)); });
+}
+
+function drawSquares() {
+  const svg = $('squares'), by = {}, own = D.guesses.filter(g => g.id.startsWith(g.rule + '.')); for (const g of own) (by[+g.rule] ||= []).push(g);
+  const most = Math.max(...Object.values(by).map(a => a.length)), s0 = Math.min(13, (svg.clientWidth - 8) / D.last - 1.5), H = Math.round(most * (s0 + 3) + 40), c = columns(svg, 1, H, 4), s = s0;
+  for (const [r, a] of Object.entries(by)) a.forEach((g, i) => {
+    const x = c.X(+r) - s / 2, y = H - 34 - (i + 1) * (s + 3) + 3, right = g.verdict === 'right', half = g.verdict === 'half right';
+    svg.append(el('rect', { x: x + .7, y: y + .7, width: s - 1.4, height: s - 1.4, rx: s > 8 ? 2 : 1, fill: right ? 'var(--mark)' : 'var(--land)', stroke: right || half ? 'var(--mark)' : 'var(--before)', 'stroke-width': 1.4 })); if (half) svg.append(el('rect', { x: x + .7, y: y + s / 2, width: s - 1.4, height: s / 2 - .7, fill: 'var(--mark)' }));
+  });
+  hover(svg, e => { const r = c.at(e); show(e, `Rule ${r}: ${D.rules[r - 1].name}\n` + ((by[r] || []).map(g => `${{ right: '✓', wrong: '✕' }[g.verdict] || '◐'} ${g.guess}`).join('\n') || 'No guesses')); });
+}
+
+function drawBars() {
+  const svg = $('bars'), H = 206, left = 28, c = columns(svg, 12, H, left), Y = v => H - 34 - v / 13 * (H - 48), w = Math.min(20, c.step - 2);
+  grid(svg, c.W, left, [0, 5, 10, 13], Y, String);
+  for (const [r, v] of Object.entries(D.goal)) if (v) svg.append(el('rect', { x: c.X(+r) - w / 2, y: Y(v), width: w, height: Y(0) - Y(v), rx: Math.min(3, w / 3), fill: +r === R ? 'var(--mark)' : 'var(--before)' }));
+  hover(svg, e => { const r = c.at(e); show(e, `Rule ${r}: ${D.rules[r - 1].name}\n${D.goal[r]} of 13 patterns meet the goal`); });
+}
+
+let whole = false;
+function drawRows() {
+  const v = $('verdict').value, sign = { right: '✓ right', wrong: '✕ wrong', 'half right': '◐ half right' }, list = D.guesses.map((g, i) => [g, i]).sort((a, b) => (+b[0].rule || 0) - (+a[0].rule || 0) || a[1] - b[1]).map(x => x[0]).filter(g => !v || (v === 'now' ? +g.rule === R : g.verdict === v));
+  $('rows').replaceChildren(...(whole ? list : list.slice(0, 12)).map(g => row([g.id, g.guess, sign[g.verdict] || g.verdict, g.what_happened])));
+  $('rest').hidden = list.length <= 12; $('rest').textContent = whole ? 'Show fewer' : `Show all ${list.length}`;
+}
+
+function once() {
+  const extra = D.guesses.filter(g => !g.id.startsWith(g.rule + '.')), n = v => D.guesses.filter(g => g.verdict === v).length, day = new Date(D.updated + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), q = D.rules[D.last - 1], t = D.tern;
+  $('lead').textContent = `The same island, drawn again under every new rule of nature. Newest is rule ${D.last}, ${q.name.toLowerCase()}. Of ${D.guesses.length} guesses written down before the runs, ${n('right')} were right, ${n('half right')} half right and ${n('wrong')} wrong. Last updated ${day}.`;
+  $('extra').textContent = `Another ${extra.length} guesses were about robots, longer runs, taking one kind of life away and tests of single rules. ${extra.filter(g => g.verdict === 'right').length} of them were right. They are in the list at the end.`;
+  $('rule').max = D.last; $('guesshead').textContent = `${n('right')} of ${D.guesses.length} guesses were right`;
+  $('goalhead').textContent = `${D.goal[D.last]} of 13 rock patterns meet the first goal`;
+  $('measure').append(...D.kinds.map(k => new Option(`${k.name}, ${unit(k)}`, k.key))); $('measure').value = 'bush_pct';
+  drawLegend(); journal(); crew();
+}
+// ---- Tern's journal: every word is from its diary, every view is what it was shown
+const TILE = { p: ['shore plants', '#4f9a57', 3], d: ['dune grass', '#e0cd84', 29], m: ['moss', '#8ec630', 8], s: ['stonecrop', '#e0c531', 7], l: ['lichen', '#8fb5ab', 10], H: ['heather', '#a56bb0', 9], a: ['agave', '#5d8779', 37], B: ['bushes', '#e0822b', 11], T: ['trees', '#1c5230', 23], '~': ['sea', '#2b87b0', 5], o: ['pond', '#6cc4ee', 31], '=': ['stream', '#6cc4ee', 1], '^': ['Tern\'s stones', '#ffffff', 2], '.': ['bare ground', '#b9b2a4', 2], '@': ['Tern', '#ffc27a', 'tern'] };
+const BEAST = { crickets: 12, bees: 17, butterflies: 19, mantises: 20, lizards: 24, snails: 25, tortoises: 26, frogs: 32, salamanders: 33, snakes: 38, crabs: 18, rabbits: 42 };
+const ASKED = [
+  ['Is the line between heather and bush a fence?', [[1005, 'If the bush lives, the line is only habit. If it dies, the line is the soil.'], [1006, 'So I was wrong about the soil before the bush could tell me.'], [1009, 'There is no fence after all, only patches.']]],
+  ['Who lives at the very top?', [[1011, 'Nothing moves up here. No cricket, no bee.'], [1012, 'It took me twelve ages to get to the one place where nobody lives. I stay for one age anyway, since I may be the only one who ever does.']]],
+  ['Will a tree hold where the stream begins?', [[1022, 'The soil is thin and I do not know if it will hold.'], [1032, 'It stands. One step from me, right at the spring, there is a tree where I put the seed. I did not expect to be so glad about a tree.']]],
+  ['Can the silent valley learn to sing? Still open.', [[1028, 'It has trees and water, but no bushes, and crickets live in bushes. So nobody could stay there, even if they found the way.'], [1067, 'The valley changes at its own speed. I had thought of it as empty, and it was only slow.']]]];
+const TOPICS = [['Everything', /./], ['The silence', /quiet|silent|nobody|no animal|nothing sings|without a sound|not one animal/i], ['The singing', /singing|\bsings|crickets?\b|\bloud/i], ['Water', /stream|river|\bspring\b|\bponds?\b|water|\bsea\b/i], ['Seeds and planting', /\bseeds?\b|seedling|\bplant(ed)?\b/i], ['Being wrong', /\bwrong|should have|did not expect|no seed|there is no fence/i], ['Tern itself', /\bglad\b|missed|enough for me|been thinking|dreaming|company|hardest|only one who|forgotten|in my power|my mistake/i]];
+let step = 0, topic = 0, allquotes = false, walking = 0;
+const halt = () => { clearInterval(walking); walking = 0; $('along').textContent = 'Walk along'; };
+
+function journal() {
+  const t = D.tern, d = t.diary, v = t.views; step = d.length - 1;
+  $('ternlead').textContent = `Tern is an AI that has lived on an island of its own since age 1000. Each turn it is shown the land six steps around, and what its ears can hear. Then it chooses where to go and writes a note. Since age 1087 it can also sing, call and ask. Claude makes each choice, and nobody lives there between the visits. After ${d.length} turns it is at age ${t.age}.`;
+  const far = d.reduce((s, e, i) => { const [a, b] = xy(i ? d[i - 1].at : t.home), [x, y] = xy(e.at); return s + Math.hypot(x - a, y - b); }, 0), alone = v.filter(q => !Object.keys(q.animals).length).length, loud = v.reduce((a, q) => (q.animals.crickets || 0) > (a.animals.crickets || 0) ? q : a), sown = d.filter(e => e.job.startsWith('plant') && !e.failed).length;
+  $('sums').append(...[[Math.round(far), 'cells walked, over the mountain and back'], [sown, 'seeds and cuttings planted'], [alone, `of ${v.length} views without a single animal`], [loud.animals.crickets, `places with crickets at once, at age ${loud.age}`]].map(([n, s]) => html('p', {}, html('b', {}, String(n)), s)));
+  let run = 0, best = [0, 0]; v.forEach((q, i) => { run = q.animals.crickets ? 0 : run + 1; if (run > best[0]) best = [run, i]; });
+  $('songnote').textContent = `The gaps are silence. The longest one is ${best[0]} turns long, from age ${v[best[1] - best[0] + 1].age} to ${v[best[1]].age}. Press a column to stand there.`;
+  $('asked').append(...ASKED.map(([q, a]) => html('div', {}, html('h3', {}, q), ...a.map(([age, cut]) => { const e = d.find(e => e.age === age); return e?.diary.includes(cut) ? words(e, cut) : null; }))));
+  $('topics').append(...TOPICS.map(([name, re], i) => html('button', { onclick: () => { topic = i; allquotes = false; quotes(); } }, `${name} (${d.filter(e => re.test(e.diary)).length})`)));
+  $('back').onclick = () => { halt(); stand(step - 1); }; $('next').onclick = () => { halt(); stand(step + 1); }; $('morequotes').onclick = () => { allquotes = !allquotes; quotes(); };
+  $('along').onclick = () => { if (walking) return halt(); $('along').textContent = 'Stop'; if (step >= d.length - 1) stand(0); walking = setInterval(() => step >= d.length - 1 ? halt() : stand(step + 1), 4500); };
+  quotes(); stand(step);
+}
+function quotes() {
+  const d = D.tern.diary, list = d.map((e, i) => [e, i]).filter(x => TOPICS[topic][1].test(x[0].diary)); if (!topic) list.reverse();
+  [...$('topics').children].forEach((b, i) => b.setAttribute('aria-pressed', i === topic));
+  $('quotes').replaceChildren(...(allquotes ? list : list.slice(0, 9)).map(([e, i]) => html('li', {}, html('b', {}, `Age ${e.age}`), html('button', { onclick: () => { halt(); stand(i); $('tern').scrollIntoView({ block: 'start', behavior: 'smooth' }); } }, e.diary))));
+  $('morequotes').hidden = list.length <= 9; $('morequotes').textContent = allquotes ? 'Show fewer' : `Show all ${list.length} notes`;
+}
+function stand(i) {
+  const t = D.tern, d = t.diary; step = Math.max(0, Math.min(d.length - 1, i)); const e = d[step], v = t.views[step], P = [t.home, ...d.map(q => q.at)].map(xy), svg = $('path'), from = P[step];
+  $('words').replaceChildren(`“${e.diary}”`, html('footer', {}, `Tern, age ${e.age}` + (e.failed ? `, wanted to ${e.job} and could not` : e.job !== 'watch' ? `, then: ${e.job === 'stones' ? 'piled up stones' : e.job}` : '')), ...(e.came ? [html('p', { style: 'font:600 16px/1.5 Overpass,system-ui,sans-serif;margin:12px 0 0' }, e.came)] : []));
+  $('back').disabled = !step; $('next').disabled = step === d.length - 1;
+  const line = (p, c, w, o = 1) => el('polyline', { points: p.map(q => q.join()).join(' '), fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: o }), [x, y] = P[step + 1];
+  svg.replaceChildren(line(P, '#fff', 1, .75), line(P.slice(0, step + 2), '#23264a', 3), line(P.slice(0, step + 2), '#ffc27a', 1.7), el('rect', { x: from[0] - 6.5, y: from[1] - 6.5, width: 13, height: 13, fill: '#ffffff22', stroke: '#fff', 'stroke-width': .7 }));
+  d.slice(0, step + 1).forEach((q, k) => { if (q.failed || !/^plant|^stones/.test(q.job)) return; const [a, b] = P[k + 1], g = el('g', { transform: `translate(${a - 4.500} ${b - 4.500})` }), n = q.job === 'stones' ? 2 : { bush: 11, moss: 8, trees: 23, agave: 37, heather: 9 }[q.job.slice(6)] || 'rest', f = figure(n, ''); f.setAttribute('width', 9); f.setAttribute('height', 9); g.append(el('circle', { cx: 4.500, cy: 4.500, r: 4.500, fill: '#f7f1dc' }), f, el('title', {}, `Age ${q.age}: ${q.job}`)); svg.append(g); });
+  P.slice(1).forEach(([a, b], k) => { const c = el('circle', { cx: a, cy: b, r: 3, fill: 'transparent', style: 'cursor:pointer' }); c.onclick = () => { halt(); stand(k); }; svg.append(c); });
+  const f = figure('tern', ''); for (const [k, q] of Object.entries({ x: x - 5.5, y: y - 5.5, width: 11, height: 11 })) f.setAttribute(k, q); svg.append(el('circle', { cx: x, cy: y, r: 5.5, fill: '#f7f1dc', stroke: '#23264a', 'stroke-width': .8 }), f);
+  const view = $('view'), many = {}; view.replaceChildren(); [...v.map].forEach((k, n) => { many[k] = (many[k] || 0) + 1; view.append(el('rect', { x: n % 13 + .04, y: Math.floor(n / 13) + .04, width: .92, height: .92, rx: .12, fill: TILE[k][1] })); }); view.append(el('circle', { cx: 6.500, cy: 6.500, r: .36, fill: '#23264a' }));
+  view.setAttribute('aria-label', 'What Tern saw: ' + Object.entries(many).map(([k, n]) => `${TILE[k][0]} ${n}`).join(', '));
+  hover(view, q => { const b = view.getBoundingClientRect(), k = v.map[Math.min(12, Math.max(0, Math.floor((q.clientY - b.top) / b.height * 13))) * 13 + Math.min(12, Math.max(0, Math.floor((q.clientX - b.left) / b.width * 13)))]; show(q, TILE[k][0][0].toUpperCase() + TILE[k][0].slice(1)); });
+  $('sky').textContent = `What Tern saw then, six steps each way. ${{ strong: 'Strong', middling: 'Middling', weak: 'Weak' }[v.sun]} sunlight${v.sky === 'storm' ? ', and there was a storm' : v.sky ? ', in a year of drought' : ''}. Tern stood at height ${Math.round(v.height)}.`;
+  const seen = (n, text) => html('span', { class: 'tag' }, figure(n), text), grown = Object.entries(many).filter(([k]) => /[a-zA-Z]/.test(k) && k !== 'o').sort((a, b) => b[1] - a[1]).slice(0, 3), up = s => s[0].toUpperCase() + s.slice(1);
+  const beasts = Object.entries(v.animals).sort((a, b) => b[1] - a[1]); $('near').replaceChildren(...beasts.map(([k, n]) => seen(BEAST[k], `${up(k)} ${n}`)), ...(beasts.length ? [] : [html('strong', { style: 'width:100%' }, 'No animal in sight.')]), ...grown.map(([k, n]) => seen(TILE[k][2], `${up(TILE[k][0])} ${n}`)));
+  song();
+}
+function song() {
+  const svg = $('song'), v = D.tern.views.slice(0, -1), W = svg.clientWidth, w = W / v.length, top = Math.max(...v.map(q => q.animals.crickets || 0)); svg.replaceChildren();
+  svg.append(el('line', { x1: 0, x2: W, y1: 100, y2: 100, stroke: 'var(--line)' }));
+  v.forEach((q, i) => { const n = q.animals.crickets || 0, h = n / top * 92; if (i === step) svg.append(el('rect', { x: i * w, y: 0, width: w, height: 104, fill: '#ffffff2e' })); if (n) svg.append(el('rect', { x: i * w + Math.min(1, w / 6), y: 100 - h, width: w - Math.min(2, w / 3), height: h, rx: Math.min(3, w / 4), fill: i === step ? '#ffc27a' : '#9fa5dd' })); });
+  svg.append(el('text', { x: 0, y: 117 }, `age ${v[0].age}`), el('text', { x: W, y: 117, 'text-anchor': 'end' }, `age ${v.at(-1).age}`));
+  const at = e => Math.max(0, Math.min(v.length - 1, Math.floor((e.clientX - svg.getBoundingClientRect().left) / w))); svg.style.cursor = 'pointer'; svg.onclick = e => { halt(); stand(at(e)); };
+  hover(svg, e => { const i = at(e), n = v[i].animals.crickets || 0; show(e, `Age ${v[i].age}\n${n ? `Crickets in ${n} places` : 'No cricket in sight'}`); });
+}
+
+// ---- the robots, each with the island it worked on
+const CREW = [
+  ['A', 'gardener', 'The gardener that wants bushes', 'Every ten ages it tries ten jobs on a copy of the island, then does the one that gives most bushes.', 'Blue marks where it planted.'],
+  ['B', 'gardener', 'The gardener that wants all life', 'It wants every kind of life to stay at least half as common as when it came. Most of the time it sits still.', 'Blue marks where it planted, red where it cut.'],
+  ['digger', 'digger', 'The water digger that knows its way', 'It runs on sunlight and lowers river beds until the water stands still. The picture shows its twin, whose compass fails in the weak magnetic field.', 'Pink marks where it dug.'],
+  ['boat', 'boat', 'The boat that carries animals and lands anywhere', 'Every ten ages it takes one animal along the coast and sets it down where the shore is green.', 'Blue marks where it set an animal down.'],
+  ['shore', 'shore', 'The robots that read each other', 'Forty small robots plant dune grass. They read each other\'s programs and help whoever would help them too.', 'Blue marks where they planted.']];
+function crew() {
+  const nice = { bees: 'Bumblebees', dune: 'Dune grass', bush: 'Bushes', lasting_ponds: 'Lasting ponds', land: 'Land, in cells' };
+  for (const [pic, fig, name, text, marks] of CREW) {
+    const hit = D.robots.filter(r => r[0] === name && r[1] !== 'film').map(r => ({ k: r[1], a: r[2], b: r[3], t: r[3] / r[2], m: r[4] })).filter(r => (r.t >= 1.2 && r.m >= 10) || (r.t <= .8 && r.m <= 3) || (r.k === 'land' && r.m === 13)).sort((a, b) => b.t - a.t);
+    const box = html('div', { class: 'seen' }), spots = html('img', { class: 'spots', src: `maps/${pic}-places.png`, alt: '', loading: 'lazy' }), b = html('button', { 'aria-pressed': 'true', onclick: () => { spots.hidden = !spots.hidden; box.classList.toggle('seen', !spots.hidden); b.setAttribute('aria-pressed', !spots.hidden); b.textContent = spots.hidden ? 'Show where it worked' : 'Show only the island'; } }, 'Show only the island');
+    box.append(html('div', { class: 'shot' }, html('img', { class: 'isle', src: `maps/${pic}.webp`, alt: `Relief map of the island of: ${name}`, loading: 'lazy' }), spots, figure(fig)), html('h3', {}, name), html('p', {}, text + ' ' + marks),
+      hit.length ? html('ul', {}, ...hit.map(r => html('li', {}, html('span', {}, nice[r.k] || r.k[0].toUpperCase() + r.k.slice(1)), html('b', { class: 'num' }, r.k === 'land' ? `▲ ${((r.t - 1) * 100).toFixed(0)}%` : `${r.t >= 1 ? '▲' : '▼'} ${r.t.toFixed(2)} times`)))) : html('p', {}, 'Nothing changed that much.'), b);
+    $('crew').append(box);
+  }
+}
+
+const charts = () => { song(); drawKinds(); drawDots(); drawSquares(); drawBars(); };
+function pick(r, quiet) { R = Math.max(1, Math.min(D.last, r)); hide(); drawRule(); charts(); if ($('verdict').value === 'now') drawRows(); if (!quiet) try { history.replaceState(null, '', '#rule-' + R); } catch { } }
+// Full screen. Browsers only allow it after a press, so the first press anywhere opens it, unless the visitor has left it.
+const root = document.documentElement, full = $('full'), enter = () => root.requestFullscreen({ navigationUI: 'hide' }).catch(() => { full.hidden = true; });
+if (document.fullscreenEnabled && root.requestFullscreen) {
+  full.hidden = false; let first = true;
+  full.onclick = () => { first = false; document.fullscreenElement ? document.exitFullscreen() : enter(); };
+  addEventListener('click', e => { if (first && !document.fullscreenElement && !e.target.closest('a,#full')) enter(); first = false; });
+  document.addEventListener('fullscreenchange', () => { full.textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen'; });
+}
+let timer = 0;
+const stop = () => { clearInterval(timer); timer = 0; $('play').textContent = `Watch all ${D.last} rules`; };
+const play = () => { if (timer) return stop(); chosen = 0; $('play').textContent = 'Stop'; pick(R >= D.last ? 1 : R + 1); timer = setInterval(() => R >= D.last ? stop() : pick(R + 1), 900); };
+const fromHash = () => +(/^#rule-(\d+)$/.exec(location.hash) || [])[1];
+fetch('data.json').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => {
+  D = d; once(); stop(); $('play').onclick = play; pick(fromHash() || D.last, true); drawRows();
+  $('rule').oninput = e => { stop(); pick(+e.target.value); }; $('less').onclick = () => { stop(); pick(R - 1); }; $('more').onclick = () => { stop(); pick(R + 1); };
+  $('rock').onchange = $('with').onchange = drawKinds; $('measure').onchange = drawDots; $('verdict').onchange = () => { whole = false; drawRows(); }; $('rest').onclick = () => { whole = !whole; drawRows(); };
+  addEventListener('hashchange', () => fromHash() && pick(fromHash(), true));
+  let wide = document.body.clientWidth; const watch = new ResizeObserver(() => { if (document.body.clientWidth !== wide) { wide = document.body.clientWidth; charts(); } }); watch.observe(document.body);
+}).catch(e => { $('lead').textContent = 'The numbers could not be loaded. Please open the page again.'; console.error(e); });
+}
+</script></body></html>
