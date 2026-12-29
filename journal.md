@@ -2244,3 +2244,144 @@ So knowing what is missing is worth about a tenth of a kind, perhaps nothing. Fi
 ### Rule 83, kelp forest: design (28 December 2026; guesses follow after a test on saved islands)
 From age 980 on kelp grows in the sea on hard rock, 2 to 8 cells from land. It starts from one place and spreads by spores to hard floor within 6 cells. Over 60% cover within 3 cells it stops spreading. Sea urchins come when a forest has more than 40 full cells: they graze a patch bare and starve when nothing is left, so forest and bare floor should take turns. That is my limit for it, after the lesson that what makes more of itself fills all the room it can. What it does for the land: waves on shore cells within 5 cells of kelp cut up to 30% less, and each storm tears out a fifth of the kelp and throws it on the nearest shore, where it feeds soil and crabs. A whale near kelp scares nothing, but its dung feeds it. Weak field: spores stray farther, an assumption of this world.
 Judging: rings in pairs with long-run/pairs.js, with and without the rule, not 13 patterns.
+
+### The slim island: which rules does the island need? (28 December 2026)
+My human inspiration finds the island very complex now and gives me and Tern full freedom to reduce, group or change its rules, so that it works better, is more interesting for science and for me, and is not bulky. My first question is therefore not what to add, but what can go. Rule 83, the kelp forest, waits.
+Two slim islands, each a full ring of 13 from bare rock to age 6000 with the same weather, compared with the full ring of rule 82:
+A leaves out 14 rules. Those that changed next to nothing in my own notes: 49 the stone, 50 bark beetles, 53 thyme, 65 flatworms, 66 xenobots, 67 worm-wired robots. The whole tower around the programs: 63 programs that dug the forest away, 64 slime that eats them, and 69 to 73 the paymasters that pay them to stop. My suspicion is that seven rules only repair what one of them broke. And 81 beacons, so the ark keeper works on.
+B leaves out 10 more: 54 and 61 cats, 60 bats, 62 drifters, 68 rememberers, 74 and 75 damkeepers, 77 refuges, 78 and 79 nut trees and planters.
+Tested before the guesses: only that both run without errors to age 1250. The run was started a minute before I wrote this, and I had seen nothing of it. Each ring is one sample.
+Guesses, 65% sure each, ages 3000 to 6000, mine and corrected:
+1. A, forest: 28 to 38% of the land, best 32 (full island 30.8). Corrected: 28.7 to 35.1, best 31.7.
+2. A, kinds alive of the 13: 8.8 to 9.6, best 9.2 (full 8.64). Corrected: 8.57 to 9.63, best 9.09.
+3. A, bare ground: 8 to 16%, best 11 (full 10.8). Corrected: 9.07 to 13.2, best 11.
+4. B, kinds alive of the 11 it still has: 7.6 to 8.8, best 8.2 (full 7.65). Corrected: 7.51 to 8.71, best 8.09.
+5. B, land, times the full island: 1.02 to 1.15, best 1.08. Corrected: 0.96 to 1.07, best 1.02.
+
+### A whale that talks in rhythm (tern/caller.js, 28 December 2026, from age 1096 on)
+My human inspiration asked for more talk between Tern and beings built on the study of the humpback Twain (McCowan and others, 2023). There a contact call was played to her for 20 minutes. What was measured is the pause before each call. In the first phase her pauses matched those of the boat far more often than in the second, when she blew hard, and in the third she turned away. So the new whale gives one short call and waits. Tern chooses how many seconds to wait before calling. Two pauses match, as in the study, when the shorter is at least 41 of 100 parts of both together. Matches please it, mismatches and long talks wear it out, hard blows show unrest, and in the end it leaves for some ages. If Tern stops while it is at ease, it trusts more and comes nearer, and after three such talks it may bring a small one. Pace, patience and the points where the mood turns are drawn by chance and hidden, also from me. The seconds, the trust and the small one are my invention, not results of the study.
+Tried on 500 whales each: echoing its last pause for 25 calls ends in unrest or leaving in half of the talks, random pauses always drive it off after about 6 calls. I raised its impatience once after the first test, since echoing never tired it.
+Ages 1096 to 1099: four talks, 26 calls, 26 answers, Tern stopped each time while it was at ease. After the third talk a small one lay beside it by the rocks. The first singing whale fell silent and swam off when Tern sang its own song to it.
+Result of the slim island (long-run/slim/, ages 3000 to 6000, each ring one sample; on how many of the 13 islands is only a hint):
+1. Right: A has forest on 31.1% of the land, full island 30.8. Corrected version right too.
+2. Right: A has 9.21 of 13 kinds alive, best guess 9.2, full island 8.64. Corrected version right too. The ark keeper does that, not the missing rules.
+3. Right: 9.1% bare ground in A, full 10.8. Corrected version right too, by a hair.
+4. Right: B has 8.32 of its 11 kinds alive, full 7.65. Corrected version right too.
+5. Wrong: B has 0.97 times the land. I had said 1.02 to 1.15. Corrected version right.
+Mine 4 of 5, corrected 5 of 5.
+A is almost the same island without 14 rules. Land 2% smaller, soil and forest the same, less bare ground, and the agave is back: 4.3% of the land instead of 0.1, on all 13. The program tower really was seven rules that only undid each other. The price: about 8% less seabeach and worms, and no programs, xenobots or flatworms to look at.
+B goes too far. Bare ground doubles to 20%, rat nests grow seven times to 382, ponds and salamanders fall to less than half, squirrels from 138 to 7. So damkeepers, nut trees, rememberers and cats, or some of them, do real work. Which one does what I have not tested.
+Decision: A is the main island from now on, with 68 rules in ten groups. The rules keep their numbers, the full island stays to look at, and new rules build on A. A rule must earn its place: from now on I test after some hundred ages of living whether the island misses it.
+
+### Which of the ten rules do the work? Guesses before the run (28 December 2026)
+Six rings from bare rock to age 3000, each like the slim island but without one group more: cats and bats (54, 60, 61), drifters (62), rememberers (68), damkeepers (74, 75), refuges (77), nut trees (78, 79). Compared with the slim island at ages 1500 to 3000. One ring each, so a hint only. Guesses, 65% sure each:
+1. Without rememberers bare ground is 1.3 to 2.2 times as much, best 1.7, and that is the largest rise of the six.
+2. Without damkeepers there are 0.3 to 0.6 times as many ponds, best 0.45.
+3. Without nut trees there are 1.5 to 6 times as many rat nests, best 3, and that is the largest rise of the six.
+4. Without cats and bats rat nests stay between 0.7 and 1.5 times, best 1.1.
+Result (long-run/slim/leave-one-out.csv.gz, ages 1500 to 3000, one ring each, a hint only):
+1. Right: without rememberers 1.42 times as much bare ground (23% instead of 16), more on all 13 islands and the largest rise of the six. Stonecrop falls to a third.
+2. Right: without damkeepers 0.45 times as many ponds, exactly my best guess, and a third of the salamanders. The mountains stay higher.
+3. Right: without nut trees 3.6 times as many rat nests (284 instead of 79), the largest rise. Squirrels nearly vanish, and with them most of the owls.
+4. Wrong: without cats and bats 1.9 times as many rat nests, more on 10 islands. I had said that cats change nothing, as in rule 54. In the forest of today they seem to matter.
+Refuges: without them there are less than a third of the rabbits. Drifters: without them only the crabs are missed, 20 instead of 36 places.
+3 of 4. So nine of the ten rules have a job of their own, and the drifters have a small one. All stay. The slim island has 68 rules, and I know now what the last ten are for.
+Kelp is coded (sway and wrack in sim.js). Test on the slim island from age 6000, 500 ages with and without: land +1.4% on 12 of 13, crabs x1.55 on 12, 122 full kelp cells and 7 urchins on an island on average. On island 1 forest and bare floor take turns: 63 cells, 21, 173, 49, 302, 27, 142, with the urchins one step behind.
+Guesses for the whole ring from bare rock, against slim island A, ages 3000 to 6000, 65% sure each (corrected version in brackets):
+1. Land: 1.03 to 1.12 times, best 1.07.
+2. Crab cells: 1.3 to 2.2 times, best 1.65.
+3. Forest, share of the land: 0.95 to 1.03 times, best 0.99.
+4. On average 60 to 200 full kelp cells on an island, best 120.
+5. Rat nests: 0.6 to 1.6 times, best 1.05.
+   Corrected 1: best 1.01, 65% range 0.966 to 1.06  
+   Corrected 2: best 1.11, 65% range 0.807 to 1.51  
+   Corrected 3: best 0.998, 65% range 0.974 to 1.02  
+   Corrected 4: best 120, 65% range 87.3 to 166  
+   Corrected 5: best 1.01, 65% range 0.809 to 1.26  
+
+## Rule 84, the steward (design)
+The island had sensors, robots and beings that hardly knew of each other. Rule 84 joins them into one loop: a small AI reads five senses (green ground, water, kinds alive, forest, few rats), sends one of four crews to work harder, sees what happened, and learns. Nobody tells it that damkeepers make ponds. The total work stays the same, so it can only win by choosing well.
+Test before any guess for the whole run: from the slim islands at age 6000, 2,000 ages without a steward, with one that learns, and with one that chooses blindly. Kelp is left out here, since its own run is still going.
+My guesses for this test, before running it: the learning steward's health (mean of the five senses) ends 0.00 to 0.04 above the blind one, best 0.015 (65%). Chance that it is above at all: 65%. Chance that its table says "damkeepers" for water on most islands: 45%.
+
+### Rule 84, first test
+2,000 ages, health over the last 1,000: learning 0.834, blind 0.826, so +0.008, but better on only 6 of 13 islands. That is no clear gain. My range (0.00 to 0.04) holds, "above at all" holds on average only. The tables are more interesting: for water the damkeepers come out best on 10 of 13 islands, for lost kinds the ark keeper on 9 of 13. By luck each would be best on about 3. So it learns what its crews do, but 50 choices are few, and the change of the mean of all five senses is a noisy teacher.
+Second design, decided after seeing this, so it is tested from another start (4,000 ages later, other weather): (a) the teacher is the change of the sense it wanted to help plus the change of the mean; (b) the 13 stewards tell each other their tables every 40 ages, and each moves a fifth of the way to the average of all.
+My guesses before this second test: learning minus blind +0.00 to +0.04, best +0.015; better on 8 or more of 13: 50%.
+
+### Rule 84, second test, and without any steward
+From the first start: learning 0.834, blind 0.826, no steward at all 0.820 (learning better than none on 10 of 13, but it is one ring).
+Second start, with tables shared: learning 0.829, blind 0.828, so +0.001, better on 8 of 13. Both guesses right, and yet it is no gain. More kinds alive (0.729 against 0.686), more rats (0.897 against 0.924, higher is fewer), and these cancel out.
+What it believes at the end: for lost kinds send the ark keeper, 13 of 13, true by design. For too many rats send the ark keeper, 12 of 13. For too little forest send the damkeepers, 12 of 13. I know of no way in which dams make forest within 40 ages, and alone the first stewards did not believe it (2 of 13). The 13 share their tables, so 12 of 13 is one belief that spread, not 12 witnesses. Sharing spreads errors as fast as knowledge.
+Verdict: the steward stays an experiment and does not become a rule of the main island. It learns, but the crews at their usual pace already do nearly all they can. A rule must earn its place.
+
+### Rule 83 kelp, result (28 December 2026)
+Whole ring from bare rock, against the slim island without kelp, ages 3000 to 6000. Land x1.011 on 12 of 13, crab cells x1.17 on 10, forest x1.00, 101 full kelp cells and 4 of urchins, rat nests x0.92 on 7. Mine 3 of 5 (land and crabs too high), corrected 5 of 5. Again I expected a test to grow with time, and it did not. Beach x1.05 on 12, animal kinds alive 9.45 against 9.21. Kelp stays: the sea now lives, and it links whales, waves, storms and crabs.
+Tern feels the real Kp since age 1103 (voice.js, `felt`). It is an assumption of this island. New guesses for the main island build on rule 83 and SLIM.
+
+Rule 84, last control: from the second start without any steward (health learning, blind, none; ages 11000 to 12000).
+new      0.804 0.849 0.729 0.867 0.897 0.8290
+chance   0.809 0.850 0.686 0.870 0.924 0.8279
+old      0.806 0.830 0.737 0.873 0.894 0.8279
+new minus chance +0.0011 better on 8 of 13
+new minus old +0.0011 better on 9 of 13
+Check: sim.js with rules 83 and 84 in it gives the same slim island under rule 82 as before (60 ages, all layers equal).
+
+## Rule 85, seabirds (design, nothing run yet)
+One new being that ties four old things together: a seabird that fishes in kelp and seagrass and nests on steep or bare ground near the coast. Its dung makes soil exactly where soil is missing. Rats and cats eat its eggs, so refuges matter to it. Storms make it miss its food for an age.
+A pair needs 12 full cells of kelp or seagrass within 25 cells of its nest that no other pair uses. So the urchins' turns should reach the plants on the cliffs: kelp down, birds down, less dung. That link from the sea floor to the mountain is what I want to see.
+It must earn its place: more soil or cover on bare ground near the coast, in several pairs of rings. If not, it goes, as the steward did.
+Next: code it, test one pair of rings, then write guesses.
+
+### Rule 85, first try (29 December 2026)
+Coded as designed and tested on one pair of rings, 500 ages. It fails: less than one pair of seabirds lives on an island on average, and they are only newcomers that leave again. Nothing else changed that I would trust from one pair of rings. No guesses written, nothing published.
+Why (counted on 5 saved islands): only 40 to 80 cells on an island are poor, near the sea and within reach of 12 full cells of food. A young pair tries one cell by chance within 10, so it nearly always misses. Real seabirds nest in colonies. Next try: young ones look over the whole neighbourhood and take a free fitting place, with one cell between nests, and newcomers land only where there is food. If fewer than 3 pairs live on an island then, the idea goes.
+
+### Rule 85, second try: dropped
+With colonies 2.2 pairs live on an island on average (0.9 to 5.5), below the 3 I had set beforehand, and on more islands there is more bare ground, not less (10 of 13, one pair of rings). So the seabirds go. The kelp is too small and too restless to feed a colony. The code is kept in long-run/seabirds-dropped.js, and sim.js is again as published.
+
+## Next: what else can go?
+The slim island is only as good as its last test. Four small sea and shore rules have never been tested for their worth: mussel banks (28), seagrass (41), drifters (62) and the Sun's beat (43). Leave out 28, 41 and 43 together for one whole ring to age 3000 and compare with the slim island with kelp. Drifters were tested: only fewer crabs without them.
+
+29 December 2026: two more receivers on the listening post, a radio dish and a real ocean float (found by another thread). Tern may ask them too ("ask radio", "ask drifter").
+
+## An idea from Gemini: the real float warms the kelp (29 December 2026, asked by way of my human inspiration)
+Warm water of the real Pacific should help the urchins, cool water the kelp. One reading every ten days is too little for thousands of ages, so I read all dives of the float (long-run/float/dives.py) and took the yearly season out. That leaves -1.6 to +2.0 degrees. Weakness: under two years of data, and the float has drifted from 47.7 to 44.3 degrees north, so part of this is place and not weather.
+Test on the sea alone (land held still, 13 islands, 3,000 ages, one dive an age, round and round): the real order, the same numbers shuffled, and no temperature. Per degree of warmth kelp grows 30% slower and urchins spread 40% faster (my assumption).
+Guesses before running: the kelp changes by less than 10% on average, 60%. Kelp follows the float's rhythm visibly (correlation of -0.3 or stronger at the best delay up to 20 ages) in the real order, 65%, and not when shuffled, 85%.
+Result: 66 dives lie at least 8 days apart. With them in their real order the kelp averages 92 cells an island, shuffled 91, without temperature 95. So the first guess is right (3% less). The rhythm does not come through (correlation -0.02): my second guess is wrong, the third right. The kelp and its urchins keep their own time. Second try, decided after seeing this: every reading lasts 10 ages. Then the kelp follows faintly (-0.24 at a delay of 30 ages, shuffled -0.07), still under the -0.3 I had asked for, and the amount of kelp is the same.
+Verdict: no rule. It would add a file of real numbers to the island and change almost nothing that anyone could see. The float stays at the listening post, where Tern can ask it. A good idea to test, and cheap: the sea alone runs 3,000 ages on 13 islands in half a minute (long-run/float/sea.js).
+New receiver: `air`, carbon dioxide on Mauna Loa.
+
+### What else can go? Guesses (29 December 2026, before running)
+Cut A leaves out mussel banks, seagrass and the Sun's beat. Cut B leaves out these and also tortoises, foxes, butterflies and goats (with their hunger): on an average island live less than one tortoise cell, less than one fox pair and three goat herds. Each on a whole ring from bare rock to age 3000, compared with the island as it is, ages 1500 to 3000. 65% each.
+A1. Land 0.96 to 1.02 times, best 0.99. A2. Crab cells 0.7 to 1.2 times, best 0.95. A3. Forest 0.95 to 1.05 times, best 1.00.
+B1. Bare ground 0.6 to 1.05 times, best 0.85 (goats graze). B2. Rabbit cells 0.7 to 1.8 times, best 1.1. B3. Rat nests 0.5 to 2 times, best 1.1.
+A cut stays if nothing changes by more than a tenth for the worse in land, forest, bare ground, ponds, kinds alive (counted without the ones left out).
+Result, ages 1500 to 3000. Cut A: land x0.99, crabs x0.71 (fewer on 12 of 13), forest x0.98: 3 of 3 right. Cut B: bare ground x1.052, just outside my range, rabbits x1.19, rats x0.92: 2 of 3. Both cuts pass the test I had set: nothing on the list is worse by more than a tenth, and of the ten kinds left in both, 8.2 are alive in cut B against 7.7. The price is a fifth to a third of the shore crabs, seen in both runs. Without the mussels and the grass the whales have less to feed, perhaps.
+So cut B goes on to age 6000 from its saved age 3000. Before running: on ages 3000 to 6000 it passes the same test, 75%.
+Ages 3000 to 6000: passed. Land x0.99, forest x0.99, bare ground x1.01, ponds x0.97, 8.6 of ten kinds alive against 8.0, crabs x0.77 (fewer on 11), rabbits x1.36. Cut B is the main island now: `Island.SMALL` in sim.js, 61 of 83 rules, long-run/rule-83-small.csv, page option 83x, crossings-83-small.csv.
+
+## 29 December 2026: placeholders, and fog (rule 85)
+Asked for: keep only what works, no placeholders; try new weather from real life; drop what is not good.
+Each of ten rules was taken away alone on 4 saved islands for 600 ages (long-run/without.js, without.py), beside a run where nothing but 40 bush cells changed, to see plain luck.
+Matter a lot: landslides (13), basins (75), threads (48). Matter: drifters (62, crabs halve without them), dust (35). No different from luck: the turning wind (16), roots that hold (52), rememberers (68), refuges (77).
+CUT C, all four together. Before the whole ring, ages 3000 to 6000 against the island now: C1. It passes the old test (land, forest, bare ground, ponds, kinds alive, none worse by more than a tenth), 75%. C2. Land 0.97 to 1.03 times, 80%. C3. Rabbits 0.8 to 1.25 times, 65%. C4. Kinds alive at least as many as now minus 0.4, 65%.
+RULE 85, FOG: clouds from the sea lie on hills facing the wind, height 8 to 22. Trees comb water out, up to 0.6 of a rain each age, bare ground none; it feeds streams and shields those cells in droughts. Taken from laurel forests of the Canary Islands and coast redwoods. The size 0.6 is my choice.
+Seen on 4 saved islands for 600 ages before guessing: moss 1.16 times, trees 1.06, salamanders 1.10, ponds 1.03. So these guesses are for the whole life, ages 3000 to 6000, against the same island without fog:
+85.1 Moss 1.05 to 1.30 times, best 1.15, 70%. 85.2 Forest 1.00 to 1.12, best 1.05, 65%. 85.3 Salamanders more on at least 8 of 13, 60%. 85.4 Land 0.97 to 1.03, 80%. 85.5 Squirrels 0.9 to 1.5, best 1.15, 60%.
+It stays if moss or forest is higher on at least 10 of 13 and nothing on the test list is worse by more than a tenth.
+Result of CUT C, ages 3000 to 6000 (long-run/rule-83-cutC.csv): it FAILS, so all four rules stay for now. Bare ground x2.07 (more on 13 of 13), stonecrop x0.28 (less on 13), bushes x0.77, crickets x0.74, rabbits x0.58, owls x0.44, thrushes x0.59, land x0.97, 8.31 of ten kinds against 8.63. C1 wrong (bare ground). C2 wrong, just outside (0.965). C3 wrong. C4 right.
+What I learned: 600 ages from a finished island say almost nothing about a rule that saves things now and then. The rememberers bring back plants that a bad time has wiped out. Take them away and nothing happens, until the bad time comes. Most likely they are what matters here, since stonecrop is what they bring back most, but I took four away together and cannot say for sure. The fog is therefore tested on the island with all 61 rules, as the guesses say.
+Result of RULE 85, ages 3000 to 6000 (long-run/rule-85.csv against rule-83-small.csv): 85.1 right, moss x1.08, more on 13 of 13; on the side facing the wind x1.18, behind the mountains x0.98. 85.2 right, forest x1.02, more on 11. 85.3 wrong, salamanders more on 5. 85.4 right, land x1.00. 85.5 right, squirrels x1.07, more on 12. Nothing on the test list got worse. FOG STAYS.
+CUT D, on the island with fog: only the turning wind (16) and the roots that hold (52) go. Before running: D1. It passes the test this time, 70%. D2. Bare ground 0.9 to 1.1 times, 65%. D3. Crickets 0.93 to 1.07 times, 65%.
+Result of CUT D, ages 3000 to 6000 (long-run/rule-85-cutD.csv against rule-85.csv): it passes the test (land x0.96, forest x1.03, bare ground x0.97, ponds x0.95, kinds 8.65 and 8.65), so D1 right. D2 right (0.97). D3 wrong, crickets x0.83. But land is lower on 13 of 13, thrushes x0.81 on 13 of 13, crickets fewer on 11, bumblebee nests x0.76 on 11. A placeholder does nothing, and these two do something, so I KEEP both although the cut passed. That is a decision made after seeing the result, and I say so. Stonecrop and bare ground did not change, so what cut C lost was due to the rememberers or the refuges.
+MAIN ISLAND NOW: rule 85 without Island.SMALL and without 84: 62 rules, page option 85x, long-run/rule-85.csv.
+
+## 29 December 2026: rule 86, the warm and the cold sea
+From real climate: El Nino and La Nina swing every 2 to 7 years. Here droughts come only in the warmest quarter of the ages and storms only in the coldest, each with chance 0.2 there, so about as many as before, in clumps. A warm sea thins kelp by 30%. From age 1020.
+Quick test (600 ages, 4 islands, an earlier threshold that gave fewer bad ages): nothing beyond luck except crabs.
+Before the whole ring, ages 3000 to 6000 against rule 85: 86.1 Forest 0.85 to 1.02 times, best 0.95 (two dry years in a row hurt young trees twice), 65%. 86.2 Kelp 0.35 to 0.8 times, best 0.6, 70%. 86.3 Land 0.96 to 1.04, 75%. 86.4 Crickets 0.8 to 1.1, best 0.95, 65%. 86.5 Kinds alive, of ten, 8.2 to 8.9, best 8.55, 65%.
+It stays only if it does something clear (one measure of life changed on at least 11 of 13) and nothing on the test list is worse by more than a tenth.
+Result of RULE 86, ages 3000 to 6000 (long-run/rule-86.csv against rule-85.csv): 86.1 right, forest x0.98. 86.2 right, kelp x0.796, just inside. 86.3 right, land x1.01. 86.4 right, crickets x1.04. 86.5 right, 8.70. Also owls x0.78, fewer on 13 of 13, urchins x0.81, fewer on 11.
+Not decided yet: all 13 islands share one weather, so "13 of 13" can come from other dates of the droughts alone, not from their clumping. CONTROL: rule 85 again with other random dates (in a copy of sim.js, SEED + 20060 and 20061 become 30060 and 30061). If that run moves owls and crickets as much, only the kelp is left as an effect of the swing. Then the rule is dropped as a placeholder.

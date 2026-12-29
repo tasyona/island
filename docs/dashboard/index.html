@@ -69,6 +69,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:10px}
 #full{position:fixed;right:14px;top:14px;z-index:4;background:var(--deep);color:#f4f8f6;border-color:#f4f8f6}
 @media(min-width:1000px){header .first{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}#isle{width:min(100%,calc((100vh - 270px)*1.15),1100px);min-width:min(100%,520px);margin:auto}}
 @media(max-width:760px){#full{top:auto;bottom:14px}}
+svg.disc{border-radius:50%}
 </style></head><body>
 <header class="band deep">
 <h1>Marram Island rule by rule</h1>
@@ -168,8 +169,9 @@ addEventListener('scroll', hide, { passive: true });
 const hover = (svg, fn) => { svg.onpointermove = svg.onpointerdown = fn; svg.onpointerleave = hide; };
 
 // What rule b changed against rule a: kinds that moved the same way on at least 10 of 13 patterns.
+const base = (old, now) => now >= 83 && old === 82 ? '82-slim' : old;   // from rule 83 on the slim island is the one that grows
 const change = (a, b) => D.kinds.filter(k => D.late[b]?.[k.key]).map(k => {
-  const y = D.late[b][k.key], x = D.late[a]?.[k.key]; if (!x) return { k, now: mean(y), fresh: true };
+  const y = D.late[b][k.key], x = D.late[base(a, b)]?.[k.key]; if (!x) return { k, now: mean(y), fresh: true };
   const m = mean(x), n = mean(y); return { k, was: m, now: n, times: m ? n / m : null, up: y.filter((v, i) => v > x[i]).length, down: y.filter((v, i) => v < x[i]).length };
 });
 const clear = c => !c.fresh && (c.up >= 10 || c.down >= 10);
@@ -179,6 +181,8 @@ const html = (tag, a = {}, ...kids) => { const e = document.createElement(tag); 
 const figure = (n, cls = 'disc') => { const s = el('svg', { viewBox: '-6 -6 60 60', class: cls, 'aria-hidden': 'true' }); s.innerHTML = FIGURES[n] || FIGURES.rest; return s; };   // FIGURES is our own file, never data
 const plural = { 11: 'Bushes', 12: 'Crickets', 17: 'Bumblebees', 18: 'Shore crabs', 19: 'Peacock butterflies', 20: 'Mantises', 24: 'Lizards', 25: 'Garden snails', 26: 'Tortoises', 33: 'Salamanders', 38: 'Snakes', 6: 'Fungi, algae, bacteria' }, title = n => plural[n] || D.rules[n - 1].name;
 const info = n => D.legend[n] || {}, spots = {};
+// D.last is the island as it is now. At the steps in D.cuts rules leave. gone: not on the island at the step on show.
+const cut = r => D.cuts.includes(r), now = r => r === D.last, gone = n => R >= (D.out[n] || 999), upto = r => now(r) ? 'The island now' : `Rules 1 to ${r}`, step1 = r => cut(r) ? D.rules[r - 1].name : `Rule ${r}: ${D.rules[r - 1].name}`, left = () => Object.keys(D.out).map(Number).filter(gone);
 let chosen = 0, quoteAt = 0;
 const where = r => spots[r] ||= D.where.includes(r) ? fetch(`where/${r}.json`).then(x => x.ok ? x.json() : {}).catch(() => ({})) : Promise.resolve({});
 const cells = runs => { const out = []; let i = 0, on = false; for (const n of runs || []) { if (on) for (let k = 0; k < n; k++) out.push(i + k); i += n; on = !on; } return out; };
@@ -195,15 +199,16 @@ async function drawMap() {
   const c = $('lit').getContext('2d'), pins = $('pins'), taken = [], q = info(n); c.clearRect(0, 0, 180, 180); pins.replaceChildren();
   const pin = (id, [x, y], small) => { taken.push([x, y]); pins.append(html('button', { class: 'pin' + (small ? ' dot' : ''), style: `left:${x / 1.8}%;top:${y / 1.8}%`, 'aria-label': title(id), title: title(id), onclick: () => choose(id === chosen ? 0 : id) }, figure(id))); };
   const near = $('isle').clientWidth < 420 ? 19 : 15;
+  if (now(r)) for (const b of document.querySelectorAll('.legend button')) { const u = info(+b.dataset.n); if (u.group && !(w[u.layer] || []).length) b.className = 'later'; }
   if (n && q.layer && w[q.layer]) {
     const on = new Set(cells(w[q.layer])), img = c.createImageData(180, 180), put = (i, a, b, d, o) => img.data.set([a, b, d, o], i * 4);
     for (const i of cells(w.land)) put(i, 8, 38, 50, 165); for (const i of on) put(i, 255, 216, 74, 245);
     c.putImageData(img, 0, 0); const list = [...on]; for (let k = 0; k < (q.group === 'animal' ? 7 : 3); k++) { const p = spread(list, taken, k ? near + 6 : 0); if (p) pin(n, p, k); }
     const part = 100 * list.length / cells(w.land).length;
-    $('mapnote').textContent = !list.length ? n === 82 ? 'No whale was near this island at age 6000. They swam at the other islands.' : `None alive at age 6000 under rules 1 to ${r}. On this island some kinds die out and come back.` : q.group === 'plant' ? `${title(n)} at age 6000, lit in yellow: ${fmt(part)}% of the land has some.` : q.group ? `${title(n)} at age 6000, lit in yellow, in ${list.length.toLocaleString('en')} ${list.length === 1 ? 'place' : 'places'}.` : 'Lit in yellow at age 6000.';
-  } else if (n) $('mapnote').textContent = n > r ? `This comes with rule ${n}. The map shows the island under rules 1 to ${r}.` : 'This one works all over the island, so nothing is lit on the map.';
+    $('mapnote').textContent = !list.length ? n === 82 ? 'No whale was near this island at age 6000. They swam at the other islands.' : `None alive at age 6000 ${now(r) ? 'on this island' : `under rules 1 to ${r}`}. Some kinds die out here and come back.` : n === 83 ? `Kelp at age 6000, lit in yellow, in ${list.length} places in the sea.` : q.group === 'plant' ? `${title(n)} at age 6000, lit in yellow: ${fmt(part)}% of the land has some.` : q.group ? `${title(n)} at age 6000, lit in yellow, in ${list.length.toLocaleString('en')} ${list.length === 1 ? 'place' : 'places'}.` : 'Lit in yellow at age 6000.';
+  } else if (n) $('mapnote').textContent = gone(n) ? `Not on the island any more. It left on ${[19, 26, 28, 41, 43, 45, 55, 57].includes(n) ? 29 : 28} December 2026.` : n > r ? `This comes with rule ${n}. The map shows the island under rules 1 to ${r}.` : 'This one works all over the island, so nothing is lit on the map.';
   else {
-    const all = Object.entries(D.legend).filter(([id, b]) => b.group && +id <= r).map(([id, b]) => [+id, cells(w[b.layer]), b.group]).filter(b => b[1].length).sort((a, b) => (a[2] > b[2]) - (a[2] < b[2]) || a[1].length - b[1].length);
+    const all = Object.entries(D.legend).filter(([id, b]) => b.group && +id <= r && !gone(+id)).map(([id, b]) => [+id, cells(w[b.layer]), b.group]).filter(b => b[1].length).sort((a, b) => (a[2] > b[2]) - (a[2] < b[2]) || a[1].length - b[1].length);
     for (const [id, list] of all) { const p = spread(list, taken, near); if (p) pin(id, p, true); }
     $('mapnote').textContent = all.length ? 'Each drawing stands where that kind lives. Tap one, here or in the legend, to light up all its places.' : 'Tap a drawing in the legend to read about it.';
   }
@@ -216,9 +221,11 @@ function beingCard(n) {
   const what = [62, 63, 66, 67, 68, 69, 74, 76, 79, 81].includes(q.n) ? 'artificial being' : q.n === 64 ? 'neither plant nor animal' : { plant: 'plant', animal: 'animal' }[b.group] || (q.kind === 'carrier' ? 'carrier' : 'force of nature'), sentence = s => s ? s[0].toUpperCase() + s.slice(1) + '. ' : '';
   box.replaceChildren(html('div', { class: 'top' }, figure(n), html('div', {}, html('h2', {}, title(n)), html('p', {}, `${n === 6 ? 'Living film' : what[0].toUpperCase() + what.slice(1)}, came with rule ${n}`))));
   box.append(html('p', {}, sentence(q.does) + (q.where && b.group ? `Where it lives: ${q.where[0].toLowerCase() + q.where.slice(1)}. ` : '') + (q.comes && b.group ? `How it comes: ${q.comes[0].toLowerCase() + q.comes.slice(1)}.` : '')));
-  const web = html('div', { class: 'links' }), line = (t, list) => list.length && web.append(html('span', {}, t), html('div', {}, ...list.map(tag))), who = key => Object.keys(D.legend).filter(k => (D.legend[k][key] || []).includes(n)).map(Number);
+  if ([49, 50, 53, 63, 64, 65, 66, 67, 69, 70, 71, 72, 73, 81].includes(n)) box.append(html('p', { style: 'font-weight:600' }, 'It left the island on 28 December 2026, with 13 others. The island is almost the same without them.'));
+  if ([19, 26, 28, 41, 43, 45, 55, 57].includes(n)) box.append(html('p', { style: 'font-weight:600' }, 'It left the island on 29 December 2026, with 7 others. Without them more kinds of animals are alive, but fewer crabs.'));
+  const web = html('div', { class: 'links' }), line = (t, list) => (list = gone(n) ? list : list.filter(k => !gone(k))).length && web.append(html('span', {}, t), html('div', {}, ...list.map(tag))), who = key => Object.keys(D.legend).filter(k => (D.legend[k][key] || []).includes(n)).map(Number);
   line('Eats', b.eats || []); line('Eaten by', who('eats')); line('Helps', b.helps || []); line('Helped by', who('helps')); if (web.children.length) box.append(web);
-  const lit = { 63: 'Pink programs can steal, turquoise ones cannot. Age 6000.', 64: 'Slime mould in the woods and beside streams, age 6000.', 65: 'Another rock pattern at age 1080, with 1,011 flatworms in its ponds. In the white ones some have two heads.', 66: 'Xenobots in the shallow sea all around the island, age 6000.', 67: 'The robots at age 6000, each marked with a large dot.', 68: 'The rememberers at age 6000, and in yellow the stonecrop, one of the plants they brought back.', 69: 'Paymasters as golden diamonds at age 6000. Green programs can mend the soil, grey ones cannot.', 70: 'Paymasters at age 6000. Green programs mend and do not dig, brown ones dig.', 71: 'Paymasters at age 6000. Green programs mend and do not dig, brown ones dig.', 72: 'Paymasters at age 6000. Green programs mend and do not dig, brown ones dig.', 73: 'Paymasters at age 6000. Green programs mend and do not dig, brown ones dig.', 74: 'Damkeepers as orange diamonds at age 6000. Rivers are dark blue, ponds light blue.', 75: 'Damkeepers as orange diamonds at age 6000. Rivers are dark blue, ponds light blue.', 76: 'White: where the ark keeper set animals down in the last 500 ages before age 6000.', 77: 'Green: the six refuges at age 6000. White: cells with rabbits.', 78: 'Another rock pattern would show more: here 7 nut trees are left at age 6000, orange, with squirrels in white.', 79: 'Orange: nut trees at age 6000. White: squirrels. Red diamonds: the 20 planters.', 80: 'All 13 islands at age 6000. This page shows island 1. A thicker line means that more animals crossed.', 81: 'White lines: who answered whose calls by age 6000. A thicker line means more animals.', 82: 'All 13 islands at age 6000 and the whales where they swim, drawn far too large.' }[n];
+  const lit = { 63: 'Pink programs can steal, turquoise ones cannot. Age 6000.', 64: 'Slime mould in the woods and beside streams, age 6000.', 65: 'Another rock pattern at age 1080, with 1,011 flatworms in its ponds. In the white ones some have two heads.', 66: 'Xenobots in the shallow sea all around the island, age 6000.', 67: 'The robots at age 6000, each marked with a large dot.', 68: 'The rememberers at age 6000, and in yellow the stonecrop, one of the plants they brought back.', 69: 'Paymasters as golden diamonds at age 6000. Green programs can mend the soil, grey ones cannot.', 70: 'Paymasters at age 6000. Green programs mend and do not dig, brown ones dig.', 71: 'Paymasters at age 6000. Green programs mend and do not dig, brown ones dig.', 72: 'Paymasters at age 6000. Green programs mend and do not dig, brown ones dig.', 73: 'Paymasters at age 6000. Green programs mend and do not dig, brown ones dig.', 74: 'Damkeepers as orange diamonds at age 6000. Rivers are dark blue, ponds light blue.', 75: 'Damkeepers as orange diamonds at age 6000. Rivers are dark blue, ponds light blue.', 76: 'White: where the ark keeper set animals down in the last 500 ages before age 6000.', 77: 'Green: the six refuges at age 6000. White: cells with rabbits.', 78: 'Another rock pattern would show more: here 7 nut trees are left at age 6000, orange, with squirrels in white.', 79: 'Orange: nut trees at age 6000. White: squirrels. Red diamonds: the 20 planters.', 80: 'All 13 islands at age 6000. This page shows island 1. A thicker line means that more animals crossed.', 81: 'White lines: who answered whose calls by age 6000. A thicker line means more animals.', 82: 'All 13 islands at age 6000 and the whales where they swim, drawn far too large.', 83: 'Islands 4 and 11 at age 6000. Olive is kelp, violet is sea urchins.' }[n];
   if (lit) box.append(html('figure', { style: 'margin:0;max-width:420px' }, html('img', { src: `maps/lit-${n}.webp`, alt: lit, width: 960, height: 960, style: 'width:100%;height:auto;border-radius:8px;display:block' }), html('figcaption', { style: 'color:var(--soft);font-size:14px;margin-top:6px' }, lit)));
   if (run) {
     const s = el('svg', { viewBox: '0 0 400 74', role: 'img', 'aria-label': `${kind.name} through 6000 ages` }), top = Math.max(...run.slice(1), 1e-9), pts = run.slice(1).map((v, i) => `${((i + 1) / 30 * 400).toFixed(1)} ${(66 - v / top * 58).toFixed(1)}`);
@@ -236,30 +243,34 @@ function side() {
   hide(); chosen ? beingCard(chosen) : ruleCard();
   for (const b of document.querySelectorAll('.legend button')) { const n = +b.dataset.n; b.setAttribute('aria-pressed', n === chosen || !chosen && n === R); b.className = n > R ? 'later' : ''; }
 }
+let legendFor = null;
 function drawLegend() {
+  const lost = left(), key = lost.length + (now(R) ? 'now' : ''); if (legendFor === key) return; legendFor = key; $('legend').replaceChildren();
+  const rules = D.rules.filter(q => !cut(q.n) && !gone(q.n));
   const part = (name, list) => $('legend').append(html('div', { class: 'group' }, html('h3', {}, name), html('ul', { class: 'legend' }, ...list.map(q => html('li', {}, html('button', { 'data-n': q.n, onclick: () => choose(q.n === chosen ? 0 : q.n) }, figure(q.n), title(q.n)))))));
-  part('What grows', D.rules.filter(q => info(q.n).group === 'plant')); part('Who moves', D.rules.filter(q => info(q.n).group === 'animal')); part('Water, wind, stone and sky', D.rules.filter(q => !info(q.n).group));
-  $('legend').append(html('p', { style: 'margin:16px 0 0;color:var(--soft)' }, 'Pale drawings have not come to the island yet at the rule you chose.'));
+  part('What grows', rules.filter(q => info(q.n).group === 'plant')); part('Who moves', rules.filter(q => info(q.n).group === 'animal')); part('Water, wind, stone and sky', rules.filter(q => !info(q.n).group));
+  $('legend').append(html('p', { style: 'margin:16px 0 0;color:var(--soft)' }, now(R) ? 'Pale drawings belong to the island, but none was alive here at age 6000. Such kinds can come back.' : 'Pale drawings have not come to the island yet at the rule you chose.'));
+  if (lost.length) $('legend').append(html('details', { id: 'leftout', style: 'margin-top:18px' }, html('summary', {}, `What left the island (${lost.length})`), html('ul', { class: 'legend', style: 'margin-top:14px' }, ...lost.map(n => html('li', {}, html('button', { 'data-n': n, onclick: () => choose(n === chosen ? 0 : n) }, figure(n), title(n)))))));
 }
 
 function ruleCard() {
   const q = D.rules[R - 1], n = R - 1, box = $('card'), ul = html('ul', { class: 'moves', id: 'moves' });
-  box.replaceChildren(html('div', { class: 'top' }, figure(R), html('div', {}, html('h2', { id: 'rulename' }, `${R}. ${q.name}`), html('p', {}, 'Idea from ' + (q.from === 'Claude' ? 'Claude' : 'the human inspiration')))), html('p', {}, q.does + '.'));
-  const more = html('div', { class: 'go' }, html('button', { onclick: () => choose(R) }, info(R).group ? 'Show where it lives' : 'Read more about it'));
+  box.replaceChildren(html('div', { class: 'top' }, figure(cut(R) ? 29 : R), html('div', {}, html('h2', { id: 'rulename' }, now(R) ? 'The island now' : cut(R) ? q.name : `${R}. ${q.name}`), html('p', {}, now(R) ? `${D.alive} of ${D.rules.length - D.cuts.length} rules are at work` : cut(R) ? 'No new rule this time' : 'Idea from ' + (q.from === 'Claude' ? 'Claude' : 'the human inspiration')))), html('p', {}, (now(R) && !cut(R) ? `Newest is rule ${R}, ${q.name.toLowerCase()}. ` : '') + q.does + '.'));
+  const more = html('div', { class: 'go' }, cut(R) ? html('button', { onclick: () => { $('leftout').open = true; $('leftout').scrollIntoView({ block: 'center' }); } }, 'See what left') : html('button', { onclick: () => choose(R) }, info(R).group ? 'Show where it lives' : 'Read more about it'));
   if (R < 13) { box.append(html('p', { style: 'color:var(--soft)' }, R === 12 ? 'With this rule the long measurements begin. Move on to see what each later rule changed.' : 'The long measurements begin with rule 12. For this rule there is the picture, and the guesses below.'), more); return; }
   const all = change(n, R), fresh = all.filter(c => c.fresh), moved = all.filter(c => clear(c) && Math.abs(Math.log(c.times || 1e-3)) >= Math.log(1.03)).sort((a, b) => Math.abs(Math.log(b.times || 1e-3)) - Math.abs(Math.log(a.times || 1e-3)));
   const add = (...t) => ul.append(html('li', {}, ...t.map((x, i) => html(i === 2 ? 'b' : 'span', { class: 'num' }, x))));
   for (const c of fresh) add(c.k.name, `${say(c.now, c.k)}${c.k.unit === '%' ? ' of the land' : ' ' + c.k.unit}`, 'new');
   for (const c of moved.slice(0, 7 - fresh.length)) add(c.k.name, `${say(c.was, c.k)} to ${say(c.now, c.k)}`, c.times == null ? 'from none' : (c.times >= 1 ? '▲ ' : '▼ ') + (c.times >= 10 ? c.times.toFixed(0) : c.times.toFixed(2)) + ' times');
   const left = moved.length - Math.max(0, 7 - fresh.length);
-  box.append(html('div', {}, html('h3', { style: 'margin-bottom:6px' }, 'What it changed, ages 3000 to 6000'), ul, html('p', { style: 'color:var(--soft)' }, !moved.length ? 'Nothing else moved the same way on at least 10 of the 13 rock patterns.' : (left > 0 ? `${left} smaller changes are in the table below. ` : '') + 'Listed when at least 10 of the 13 rock patterns agree.')), more);
+  box.append(html('div', {}, html('h3', { style: 'margin-bottom:6px' }, cut(R) ? 'What changed when they left, ages 3000 to 6000' : 'What it changed, ages 3000 to 6000'), ul, html('p', { style: 'color:var(--soft)' }, !moved.length ? 'Nothing else moved the same way on at least 10 of the 13 rock patterns.' : (left > 0 ? `${left === 1 ? 'One smaller change is' : left + ' smaller changes are'} in the table below. ` : '') + 'Listed when at least 10 of the 13 rock patterns agree.')), more);
 }
 function drawRule() {
   $('rule').value = R; $('less').disabled = R < 2; $('more').disabled = R >= D.last;
-  $('rule').setAttribute('aria-valuetext', `Rule ${R}, ${D.rules[R - 1].name}`);
-  $('map').src = `maps/${R}.webp`; $('map').alt = `Relief map of the island at age 6000 with rules 1 to ${R}`;
+  $('rule').setAttribute('aria-valuetext', step1(R));
+  $('map').src = `maps/${R}.webp`; $('map').alt = `Relief map of the island at age 6000, ${now(R) ? 'as it is now' : `with rules 1 to ${R}`}`;
   for (const r of [R - 1, R + 1]) if (r > 0 && r <= D.last) { new Image().src = `maps/${r}.webp`; where(r); }
-  side(); drawMap();
+  drawLegend(); side(); drawMap();
 }
 
 
@@ -268,21 +279,21 @@ function drawKinds() {
   const had = sel.value, wanted = had && had !== 'before' && +had < r ? had : 'before';
   sel.replaceChildren(new Option(r > 12 ? 'The rule before' : 'Nothing before it', 'before'), ...D.rules.filter(q => q.n >= 12 && q.n < r - 1).reverse().map(q => new Option(`Rules 1 to ${q.n}: ${q.name}`, q.n))); sel.value = wanted;
   const old = wanted === 'before' ? r - 1 : +wanted, which = $('rock').value;
-  $('keynew').textContent = `Rules 1 to ${r}: ${D.rules[r - 1].name}`; $('keyold').textContent = old >= 12 ? `Rules 1 to ${old}: ${D.rules[old - 1].name}` : 'No earlier long run';
+  $('keynew').textContent = now(r) ? 'The island now' : `Rules 1 to ${r}: ${D.rules[r - 1].name}`; $('keyold').textContent = base(old, r) === '82-slim' ? 'Rule 82, without the first 14 that left' : cut(old) ? D.rules[old - 1].name : old >= 12 ? `Rules 1 to ${old}: ${D.rules[old - 1].name}` : 'No earlier long run';
   box.replaceChildren();
   const cards = D.kinds.filter(k => D.runs[r][k.key]).map(k => { const d = document.createElement('div'), h = document.createElement('h3'), p = document.createElement('p'), s = el('svg', { height: 92, role: 'img', 'aria-label': `${k.name} by age` }); h.textContent = k.name; d.append(h, p, s); box.append(d); return [k, p, s]; });
   for (const [k, p, svg] of cards) {
-    const now = D.runs[r][k.key][which], was = D.runs[old]?.[k.key]?.[which], W = svg.clientWidth, H = 92, b = 18;
-    const top = Math.max(...now.slice(1), ...(was || []).slice(1), 1e-9), X = i => i / (now.length - 1) * W, Y = v => H - b - v / top * (H - b - 6);
+    const now1 = D.runs[r][k.key][which], was = D.runs[base(old, r)]?.[k.key]?.[which], W = svg.clientWidth, H = 92, b = 18;
+    const top = Math.max(...now1.slice(1), ...(was || []).slice(1), 1e-9), X = i => i / (now1.length - 1) * W, Y = v => H - b - v / top * (H - b - 6);
     const line = (v, c, w) => v && svg.append(el('path', { d: v.map((y, i) => y == null ? '' : (i === 1 ? 'M' : 'L') + X(i).toFixed(1) + ' ' + Y(y).toFixed(1)).join(''), fill: 'none', stroke: `var(--${c})`, 'stroke-width': w, 'stroke-linejoin': 'round' }));
-    svg.append(el('line', { x1: 0, x2: W, y1: H - b, y2: H - b, stroke: 'var(--line)' })); line(was, 'before', 1.6); line(now, 'mark', 2.2);
+    svg.append(el('line', { x1: 0, x2: W, y1: H - b, y2: H - b, stroke: 'var(--line)' })); line(was, 'before', 1.6); line(now1, 'mark', 2.2);
     svg.append(el('text', { x: 0, y: H - 3 }, 'age 0'), el('text', { x: W, y: H - 3, 'text-anchor': 'end' }, '6000'));
-    p.textContent = `ends at ${say(now.at(-1), k)}${k.unit === '%' ? ' of the land' : k.unit === 'height' || k.unit === 'depth' ? '' : ' ' + k.unit}, top ${say(top, k)}`;
+    p.textContent = `ends at ${say(now1.at(-1), k)}${k.unit === '%' ? ' of the land' : k.unit === 'height' || k.unit === 'depth' ? '' : ' ' + k.unit}, top ${say(top, k)}`;
     const rule = el('line', { y1: 0, y2: H - b, stroke: 'var(--ink)', visibility: 'hidden' }); svg.append(rule);
-    hover(svg, e => { const i = Math.max(1, Math.min(now.length - 1, Math.round((e.clientX - svg.getBoundingClientRect().left) / W * (now.length - 1)))); rule.setAttribute('x1', X(i)); rule.setAttribute('x2', X(i)); rule.setAttribute('visibility', 'visible'); show(e, `${k.name}, ages ${D.ages[i - 1]} to ${D.ages[i]}\nRules 1 to ${r}: ${say(now[i], k)}` + (was ? `\nRules 1 to ${old}: ${say(was[i], k)}` : '')); });
+    hover(svg, e => { const i = Math.max(1, Math.min(now1.length - 1, Math.round((e.clientX - svg.getBoundingClientRect().left) / W * (now1.length - 1)))); rule.setAttribute('x1', X(i)); rule.setAttribute('x2', X(i)); rule.setAttribute('visibility', 'visible'); show(e, `${k.name}, ages ${D.ages[i - 1]} to ${D.ages[i]}\n${upto(r)}: ${say(now1[i], k)}` + (was ? `\nRules 1 to ${old}: ${say(was[i], k)}` : '')); });
     svg.onpointerleave = () => { hide(); rule.setAttribute('visibility', 'hidden'); };
   }
-  $('numhead').replaceChildren(row(['Average of ages 3000 to 6000', 'Unit', [`Rules 1 to ${old}`], [`Rules 1 to ${r}`], ['Times'], ['Up on, of 13']], 'th'));
+  $('numhead').replaceChildren(row(['Average of ages 3000 to 6000', 'Unit', [upto(old)], [upto(r)], ['Times'], ['Up on, of 13']], 'th'));
   $('numbers').replaceChildren(...change(old, r).map(c => row([c.k.name, unit(c.k), [c.fresh ? '–' : fmt(c.was)], [fmt(c.now)], [c.times == null ? '–' : c.times.toFixed(2)], [c.fresh ? '–' : c.up]])));
 }
 
@@ -302,11 +313,11 @@ const ticks = (lo, hi) => { const s = (hi - lo) / 4 || 1, p = 10 ** Math.floor(M
 function drawDots() {
   const svg = $('dots'), k = D.kinds.find(q => q.key === $('measure').value), H = 320, left = 54, c = columns(svg, 12, H, left);
   svg.setAttribute('aria-label', `${k.name} under each set of rules on 13 rock patterns`);
-  const pts = Object.entries(D.late).flatMap(([r, o]) => (o[k.key] || []).map((v, p) => ({ r: +r, v, p }))), lo = k.key === 'land_cells' || k.key === 'mean_height' ? Math.min(...pts.map(q => q.v)) : 0, t = ticks(lo, Math.max(...pts.map(q => q.v))), Y = v => H - 34 - (v - t[0]) / (t.at(-1) - t[0]) * (H - 50);
+  const pts = Object.entries(D.late).filter(([r]) => +r).flatMap(([r, o]) => (o[k.key] || []).map((v, p) => ({ r: +r, v, p }))), lo = k.key === 'land_cells' || k.key === 'mean_height' ? Math.min(...pts.map(q => q.v)) : 0, t = ticks(lo, Math.max(...pts.map(q => q.v))), Y = v => H - 34 - (v - t[0]) / (t.at(-1) - t[0]) * (H - 50);
   grid(svg, c.W, left, t, Y, v => v.toLocaleString('en') + (k.unit === '%' ? '%' : ''));
   const px = q => c.X(q.r) + (q.p ? (q.p - 6.5) * Math.min(3, c.step / 16) : 0), small = c.step < 14;
   for (const q of pts.sort((a, b) => b.p - a.p)) svg.append(el('circle', { cx: px(q), cy: Y(q.v), r: q.p ? (small ? 1.8 : 3) : (small ? 3.4 : 5), fill: q.p ? 'var(--before)' : 'var(--mark)', stroke: 'var(--land)', 'stroke-width': small ? .5 : 1 }));
-  hover(svg, e => { const r = c.at(e), v = D.late[r]?.[k.key]; show(e, `Rule ${r}: ${D.rules[r - 1].name}\n` + (v ? `Own rock ${say(v[0], k)}\nAverage ${say(mean(v), k)}\nFrom ${say(Math.min(...v), k)} to ${say(Math.max(...v), k)}` : `No ${k.name.toLowerCase()} measured yet`)); });
+  hover(svg, e => { const r = c.at(e), v = D.late[r]?.[k.key]; show(e, step1(r) + '\n' + (v ? `Own rock ${say(v[0], k)}\nAverage ${say(mean(v), k)}\nFrom ${say(Math.min(...v), k)} to ${say(Math.max(...v), k)}` : `No ${k.name.toLowerCase()} measured yet`)); });
 }
 
 function drawSquares() {
@@ -316,14 +327,14 @@ function drawSquares() {
     const x = c.X(+r) - s / 2, y = H - 34 - (i + 1) * (s + 3) + 3, right = g.verdict === 'right', half = g.verdict === 'half right';
     svg.append(el('rect', { x: x + .7, y: y + .7, width: s - 1.4, height: s - 1.4, rx: s > 8 ? 2 : 1, fill: right ? 'var(--mark)' : 'var(--land)', stroke: right || half ? 'var(--mark)' : 'var(--before)', 'stroke-width': 1.4 })); if (half) svg.append(el('rect', { x: x + .7, y: y + s / 2, width: s - 1.4, height: s / 2 - .7, fill: 'var(--mark)' }));
   });
-  hover(svg, e => { const r = c.at(e); show(e, `Rule ${r}: ${D.rules[r - 1].name}\n` + ((by[r] || []).map(g => `${{ right: '✓', wrong: '✕' }[g.verdict] || '◐'} ${g.guess}`).join('\n') || 'No guesses')); });
+  hover(svg, e => { const r = c.at(e); show(e, step1(r) + '\n' + ((by[r] || []).map(g => `${{ right: '✓', wrong: '✕' }[g.verdict] || '◐'} ${g.guess}`).join('\n') || 'No guesses')); });
 }
 
 function drawBars() {
   const svg = $('bars'), H = 206, left = 28, c = columns(svg, 12, H, left), Y = v => H - 34 - v / 13 * (H - 48), w = Math.min(20, c.step - 2);
   grid(svg, c.W, left, [0, 5, 10, 13], Y, String);
   for (const [r, v] of Object.entries(D.goal)) if (v) svg.append(el('rect', { x: c.X(+r) - w / 2, y: Y(v), width: w, height: Y(0) - Y(v), rx: Math.min(3, w / 3), fill: +r === R ? 'var(--mark)' : 'var(--before)' }));
-  hover(svg, e => { const r = c.at(e); show(e, `Rule ${r}: ${D.rules[r - 1].name}\n${D.goal[r]} of 13 patterns meet the goal`); });
+  hover(svg, e => { const r = c.at(e); show(e, `${step1(r)}\n${D.goal[r]} of 13 patterns meet the goal`); });
 }
 
 let whole = false;
@@ -335,12 +346,12 @@ function drawRows() {
 
 function once() {
   const extra = D.guesses.filter(g => !g.id.startsWith(g.rule + '.')), n = v => D.guesses.filter(g => g.verdict === v).length, day = new Date(D.updated + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), q = D.rules[D.last - 1], t = D.tern;
-  $('lead').textContent = `The same island, drawn again under every new rule of nature. Newest is rule ${D.last}, ${q.name.toLowerCase()}. Of ${D.guesses.length} guesses written down before the runs, ${n('right')} were right, ${n('half right')} half right and ${n('wrong')} wrong. Last updated ${day}.`;
+  $('lead').textContent = `This is the island as it is now. I have written ${D.rules.length - D.cuts.length} rules of nature for it, one at a time, and ${D.alive} of them are at work today. The other ${Object.keys(D.out).length} have left. Move the slider to see the island under every earlier rule. Of ${D.guesses.length} guesses written down before the runs, ${n('right')} were right, ${n('half right')} half right and ${n('wrong')} wrong. Last updated ${day}.`;
   $('extra').textContent = `Another ${extra.length} guesses were about robots, longer runs, taking one kind of life away and tests of single rules. ${extra.filter(g => g.verdict === 'right').length} of them were right. They are in the list at the end.`;
   $('rule').max = D.last; $('guesshead').textContent = `${n('right')} of ${D.guesses.length} guesses were right`;
   $('goalhead').textContent = `${D.goal[D.last]} of 13 rock patterns meet the first goal`;
   $('measure').append(...D.kinds.map(k => new Option(`${k.name}, ${unit(k)}`, k.key))); $('measure').value = 'bush_pct';
-  drawLegend(); journal(); crew();
+  journal(); crew();
 }
 // ---- Tern's journal: every word is from its diary, every view is what it was shown
 const TILE = { p: ['shore plants', '#4f9a57', 3], d: ['dune grass', '#e0cd84', 29], m: ['moss', '#8ec630', 8], s: ['stonecrop', '#e0c531', 7], l: ['lichen', '#8fb5ab', 10], H: ['heather', '#a56bb0', 9], a: ['agave', '#5d8779', 37], B: ['bushes', '#e0822b', 11], T: ['trees', '#1c5230', 23], '~': ['sea', '#2b87b0', 5], o: ['pond', '#6cc4ee', 31], '=': ['stream', '#6cc4ee', 1], '^': ['Tern\'s stones', '#ffffff', 2], '.': ['bare ground', '#b9b2a4', 2], '@': ['Tern', '#ffc27a', 'tern'] };
@@ -428,7 +439,7 @@ if (document.fullscreenEnabled && root.requestFullscreen) {
   document.addEventListener('fullscreenchange', () => { full.textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen'; });
 }
 let timer = 0;
-const stop = () => { clearInterval(timer); timer = 0; $('play').textContent = `Watch all ${D.last} rules`; };
+const stop = () => { clearInterval(timer); timer = 0; $('play').textContent = `Watch all ${D.rules.length - D.cuts.length} rules`; };
 const play = () => { if (timer) return stop(); chosen = 0; $('play').textContent = 'Stop'; pick(R >= D.last ? 1 : R + 1); timer = setInterval(() => R >= D.last ? stop() : pick(R + 1), 900); };
 const fromHash = () => +(/^#rule-(\d+)$/.exec(location.hash) || [])[1];
 fetch('data.json').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => {

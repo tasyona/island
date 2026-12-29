@@ -37,9 +37,9 @@
   // Where each drop goes next. Floods upward from the sea, so hollows fill and overflow.
   // Within one age many rules ask for the same drainage, so the last answer is kept until rain or waves change the ground.
   let made = false;   // made: the twin island, where every kind of life is a modified, hybrid or artificial one. Set by live() from w.made.
-  let last = null, clouds = false;   // clouds: rule 34 is at work, set by live()
+  let last = null, clouds = false, mist = null, swinging = false;   // clouds: rule 34 is at work, set by live()
   function drain(h, sea) {
-    if (!last || last.h !== h || last.sea !== sea || last.clouds !== clouds) last = { h, sea, clouds, way: follow(h, sea) };
+    if (!last || last.h !== h || last.sea !== sea || last.clouds !== clouds || last.mist !== mist) last = { h, sea, clouds, mist, way: follow(h, sea) };
     return last.way;
   }
   // The eight neighbours of every cell, -1 off the map, and work space that is used again every age.
@@ -87,7 +87,7 @@
       }
     }
     const flow = new Float32Array(M), rain = clouds ? shower(h, sea) : null;
-    for (let n = count - 1; n >= 0; n--) { const i = order[n]; flow[i] += rain ? rain[i] : 1; flow[to[i]] += flow[i]; }
+    for (let n = count - 1; n >= 0; n--) { const i = order[n]; flow[i] += (rain ? rain[i] : 1) + (mist ? mist[i] : 0); flow[to[i]] += flow[i]; }
     return { to, len, flow, order, count };
   }
 
@@ -196,6 +196,15 @@
       } else moss[i] *= made ? 0.92 : 0.8;
       soil[i] += 0.02 * moss[i] * (1 - soil[i]);
     }
+  }
+
+  // Rule 85, fog: clouds from the sea lie on the hills that face the wind. Trees comb water out of them, bare ground does not.
+  // As in the laurel forests of the Canary Islands and the coast redwoods: the water drips down, feeds the streams, and comes in dry years too.
+  const FOG = 1000, LOW = 8, HIGH = 22, DRIP = 0.6;
+  function comb(w) {
+    const f = new Float32Array(N * N), side = shower(w.h, w.s, true);
+    for (let i = 0; i < N * N; i++) if (!w.s[i] && side[i] > 0 && w.h[i] >= LOW && w.h[i] <= HIGH && w.trees[i] > 0.1) f[i] = DRIP * w.trees[i];
+    return f;
   }
 
   // Rule 9, heather: a low shrub that needs the film and likes poor soil. Its light seeds blow up to 3 cells.
@@ -414,85 +423,93 @@
   }
 
   // One age of the world w with the first so many rules. The order of the lines matters.
+  // The slim island (28 December 2026): 14 rules that nothing misses are left out. w.without holds the rules that are left out.
+  const SLIM = [49, 50, 53, 63, 64, 65, 66, 67, 69, 70, 71, 72, 73, 81];
+  const SMALL = [...SLIM, 19, 26, 28, 41, 43, 45, 55, 57];   // 29 December 2026: also without butterflies, tortoises, mussels, seagrass, the Sun's beat, foxes and goats. The main island since then
   function live(w, rules) {
-    const a = ++w.age, { h, s, soil, rock } = w; clouds = rules >= 34; made = !!w.made;
-    const before = rules >= 43 ? GREEN.map(k => w[k] && w[k].slice()) : null;
-    const were = rules >= 44 ? [...GROW, ...MOVE].map(k => w[k] && w[k].slice()) : null;
-    if (rules >= 6) creep(w.film, soil, h, s, rules >= 36 ? rock : undefined);
-    if (rules >= 8 && a >= SPORES) moisten(w.moss ??= new Float32Array(N * N), soil, h, s);
-    if (rules >= 3 && a >= ARRIVE) { if (!w.plants) { w.plants = land(s); if (rules >= 4) birds(w.plants, s); } spread(w.plants, h, s, soil); }
-    if (rules >= 7 && a >= CROP) roll(w.stonecrop ??= stonecrop(s), h, s, w.plants);
-    if (rules >= 9 && a >= HEATH) blow(w.heather ??= heather(s), h, s, w.plants, w.film, soil);
-    if (rules >= 11 && a >= BUSH) thicket(w.bush ??= new Float32Array(N * N), h, s, soil, a);
-    if (rules >= 51 && a >= THORN) tangle(w, a);
-    if (rules >= 53 && a >= THYME) carpet(w, a);
+    const on = n => rules >= n && !(w.without && w.without.includes(n));
+    if (w.without) for (const [n, k] of [[50, 'beetles'], [54, 'cats'], [60, 'bats'], [58, 'dormice'], [59, 'squirrels']]) if (!on(n)) w[k] ??= new Uint8Array(N * N);   // an empty layer, since other rules look into it
+    const a = ++w.age, { h, s, soil, rock } = w; clouds = on(34); mist = null; swinging = on(86); made = !!w.made; if (on(85) && a >= FOG) mist = w.fog = comb(w);
+    const before = on(43) ? GREEN.map(k => w[k] && w[k].slice()) : null;
+    const were = on(44) ? [...GROW, ...MOVE].map(k => w[k] && w[k].slice()) : null;
+    if (on(6)) creep(w.film, soil, h, s, on(36) ? rock : undefined);
+    if (on(8) && a >= SPORES) moisten(w.moss ??= new Float32Array(N * N), soil, h, s);
+    if (on(3) && a >= ARRIVE) { if (!w.plants) { w.plants = land(s); if (on(4)) birds(w.plants, s); } spread(w.plants, h, s, soil); }
+    if (on(7) && a >= CROP) roll(w.stonecrop ??= stonecrop(s), h, s, w.plants);
+    if (on(9) && a >= HEATH) blow(w.heather ??= heather(s), h, s, w.plants, w.film, soil);
+    if (on(11) && a >= BUSH) thicket(w.bush ??= new Float32Array(N * N), h, s, soil, a);
+    if (on(51) && a >= THORN) tangle(w, a);
+    if (on(53) && a >= THYME) carpet(w, a);
     const home = w.thorn ? w.bush.map((v, i) => Math.max(v, w.thorn[i])) : w.bush;   // crickets and fire take thorns for bushes
-    if (rules >= 23 && a >= TREE) forest(w.trees ??= new Float32Array(N * N), h, s, soil, w.heather, w.bush, a, rules >= 30 ? w.roots ??= new Float32Array(N * N) : undefined);
-    if (rules >= 48 && a >= THREADS) feed(w);
-    if (rules >= 50 && a >= BEETLE) bore(w, a);
-    if (rules >= 12 && a >= BUSH) hop(w.crickets ??= new Float32Array(N * N), home, s);
-    if (rules >= 15 && w.crickets) fly(w.crickets, home, s, a, rules >= 16);
-    if (rules >= 17 && a >= BEE) buzz(w.bees ??= new Uint8Array(N * N), h, s, soil, w.plants, w.moss, w.heather, w.bush, a, w.thyme);
-    if (rules >= 19 && a >= BEE) flutter(w.butterflies ??= new Uint8Array(N * N), s, w.plants, w.heather, w.bush, a, w.thyme);
-    if (rules >= 20 && a >= HUNT) hunt(w.mantises ??= new Float32Array(N * N), w.crickets, a);
-    if (rules >= 24 && a >= LIZARD) bask(w.lizards ??= new Float32Array(N * N), w.crickets, w.mantises, h, s, w.heather, w.bush, w.trees, a);
-    if (rules >= 25 && a >= SNAIL) graze(w.snails ??= new Uint8Array(N * N), h, s, soil, w.plants, w.moss, w.heather, w.trees, a);
-    if (rules >= 26 && a >= TORTOISE) plod(w.tortoises ??= new Uint8Array(N * N), h, s, w.plants, w.heather, w.bush, w.trees, a);
-    if (rules >= 42 && a >= RABBIT) nibble(w, a);
-    if (rules >= 77 && a >= REFUGE) fence(w, a);
-    const out = rules >= 77 && a >= REFUGE ? (kind, act) => shut(w, kind, act) : (kind, act) => act();   // rule 77: what lives in a refuge is out of reach
-    if (rules >= 55 && a >= GOAT) out('goats', () => climb(w, a, rules >= 57 && a >= HUNGER));
-    if (rules >= 46 && a >= RAT) out('rats', () => gnaw(w, a));
-    if (rules >= 45 && a >= FOX) out('foxes', () => prowl(w, a));
-    if (rules >= 47 && a >= OWL) hoot(w, a);
-    if (rules >= 54 && a >= CAT) out('cats', () => stalk(w, a, rules >= 61 && a >= ROAM));
-    if (rules >= 56 && a >= THRUSH) nest(w, a);
-    if (rules >= 78 && a >= NUT) bear(w, a);
-    if (rules >= 79 && a >= GRAFT) graft(w, a);
-    if (rules >= 58 && a >= DORMOUSE) doze(w, a);
-    if (rules >= 59 && a >= SQUIRREL) bury(w, a);
-    if (rules >= 60 && a >= BAT) flit(w, a);
-    if (rules >= 74 && a >= DAM) dam(w, a, rules >= 75 && a >= BASIN);
-    if (rules >= 31) w.ponds = ponds(h, s, drought(a));
-    if (rules >= 37 && a >= AGAVE) store(w, a);
-    if (rules >= 27 && drought(a)) {
-      const held = rules >= 78 && w.nuts ? [...w.nuts.keys()].filter(i => w.nuts[i]).map(i => [i, w.trees[i]]) : null;   // rule 78: nut trees stand a drought
+    if (on(23) && a >= TREE) forest(w.trees ??= new Float32Array(N * N), h, s, soil, w.heather, w.bush, a, on(30) ? w.roots ??= new Float32Array(N * N) : undefined);
+    if (on(48) && a >= THREADS) feed(w);
+    if (on(50) && a >= BEETLE) bore(w, a);
+    if (on(12) && a >= BUSH) hop(w.crickets ??= new Float32Array(N * N), home, s);
+    if (on(15) && w.crickets) fly(w.crickets, home, s, a, on(16));
+    if (on(17) && a >= BEE) buzz(w.bees ??= new Uint8Array(N * N), h, s, soil, w.plants, w.moss, w.heather, w.bush, a, w.thyme);
+    if (on(19) && a >= BEE) flutter(w.butterflies ??= new Uint8Array(N * N), s, w.plants, w.heather, w.bush, a, w.thyme);
+    if (on(20) && a >= HUNT) hunt(w.mantises ??= new Float32Array(N * N), w.crickets, a);
+    if (on(24) && a >= LIZARD) bask(w.lizards ??= new Float32Array(N * N), w.crickets, w.mantises, h, s, w.heather, w.bush, w.trees, a);
+    if (on(25) && a >= SNAIL) graze(w.snails ??= new Uint8Array(N * N), h, s, soil, w.plants, w.moss, w.heather, w.trees, a);
+    if (on(26) && a >= TORTOISE) plod(w.tortoises ??= new Uint8Array(N * N), h, s, w.plants, w.heather, w.bush, w.trees, a);
+    if (on(42) && a >= RABBIT) nibble(w, a);
+    if (on(77) && a >= REFUGE) fence(w, a);
+    const out = on(77) && a >= REFUGE ? (kind, act) => shut(w, kind, act) : (kind, act) => act();   // rule 77: what lives in a refuge is out of reach
+    if (on(55) && a >= GOAT) out('goats', () => climb(w, a, on(57) && a >= HUNGER));
+    if (on(46) && a >= RAT) out('rats', () => gnaw(w, a));
+    if (on(45) && a >= FOX) out('foxes', () => prowl(w, a));
+    if (on(47) && a >= OWL) hoot(w, a);
+    if (on(54) && a >= CAT) out('cats', () => stalk(w, a, on(61) && a >= ROAM));
+    if (on(56) && a >= THRUSH) nest(w, a);
+    if (on(78) && a >= NUT) bear(w, a);
+    if (on(84) && a >= STEWARD) guide(w, a);
+    const crew = (n, act) => { const p = w.steward ? w.steward.pick === n ? 2 + (a % 2 === 0) : +(a % 2 === 0) : 1; for (let k = 0; k < p; k++) act(a + 4000 * k); };   // rule 84: the crew that the steward picked works two and a half times as much, the others half
+    if (on(79) && a >= GRAFT) crew(3, t => graft(w, t));
+    if (on(58) && a >= DORMOUSE) doze(w, a);
+    if (on(59) && a >= SQUIRREL) bury(w, a);
+    if (on(60) && a >= BAT) flit(w, a);
+    if (on(74) && a >= DAM) crew(0, t => dam(w, t, on(75) && a >= BASIN));
+    if (on(31)) w.ponds = ponds(h, s, drought(a));
+    if (on(37) && a >= AGAVE) store(w, a);
+    if (on(27) && drought(a)) {
+      const held = on(78) && w.nuts ? [...w.nuts.keys()].filter(i => w.nuts[i]).map(i => [i, w.trees[i]]) : null;   // rule 78: nut trees stand a drought
       parch(h, s, soil, [w.plants, w.moss, w.heather, w.bush, w.trees, ...(w.thorn ? [w.thorn] : [])], w.snails, w.trees, a, w.ponds);
       if (held) held.forEach(([i, v]) => { w.trees[i] = v; });
       w.burnt = burn(s, soil, w.heather, home, w.trees, [w.plants, w.stonecrop, w.moss, w.heather, w.lichen, w.bush, w.trees, ...(w.agave ? [w.agave] : []), ...(w.thorn ? [w.thorn] : []), ...(w.thyme ? [w.thyme] : [])], [w.crickets, w.bees, w.butterflies, w.mantises, w.lizards, w.snails, w.tortoises, w.frogs, w.salamanders, w.snakes, w.rabbits, w.rats, w.owls, w.beetles, w.cats, w.goats, w.thrushes, w.dormice, w.squirrels, w.bats, w.programs], a);
     }
-    if (rules >= 10 && a >= CRUST) crust(w.lichen ??= new Float32Array(N * N), soil, s, rock, [w.plants, w.stonecrop, w.moss, w.heather, w.bush, ...(w.thorn ? [w.thorn] : []), ...(w.thyme ? [w.thyme] : [])]);
+    if (on(10) && a >= CRUST) crust(w.lichen ??= new Float32Array(N * N), soil, s, rock, [w.plants, w.stonecrop, w.moss, w.heather, w.bush, ...(w.thorn ? [w.thorn] : []), ...(w.thyme ? [w.thyme] : [])]);
     if (w.ponds) for (const c of [w.plants, w.stonecrop, w.moss, w.heather, w.lichen, w.bush, w.trees, w.agave, w.thorn, w.thyme]) if (c) for (let i = 0; i < N * N; i++) if (w.ponds[i]) c[i] = 0;
-    if (rules >= 40 && a >= TREE) topple(w, a);
-    if (rules >= 39) shade(w);
-    if (rules >= 67 && a >= WIRED) steer(w, a);
-    if (rules >= 68 && a >= MEMORY) remember(w, a);
-    if (rules >= 32 && a >= FROG) { w.frogs ??= new Float32Array(N * N); w.tadpoles ??= new Uint8Array(N * N); croak(w, a); }
-    if (rules >= 33 && a >= SALAMANDER) { w.salamanders ??= new Float32Array(N * N); w.larvae ??= new Uint8Array(N * N); lurk(w, a); }
-    if (rules >= 65 && a >= FLATWORM) regrow(w, a);
-    if (rules >= 38 && a >= SNAKE) slither(w, a);
-    if (rules >= 63 && a >= PROGRAM) compute(w, a, rules >= 69 && a >= WAGE ? hire(w, a, rules >= 71 && a >= SCALE ? 2 : rules >= 70 && a >= CONTRACT ? 1 : 0, rules >= 72 && a >= BRANCH, rules >= 73 && a >= PURSE) : null);
-    if (rules >= 76 && a >= ARK && !(rules >= 81 && a >= BEACON)) keep(w, a);
-    if (rules >= 64 && a >= SLIME) ooze(w, a);
-    if (rules >= 14) decay(soil, w.film, s, [w.plants, w.stonecrop, w.moss, w.heather, w.lichen, w.bush, ...(w.thorn ? [w.thorn] : [])], w.crickets);
-    if (rules >= 22 && a >= WORM) burrow(w.worms ??= new Uint8Array(N * N), h, s, soil, [w.plants, w.stonecrop, w.moss, w.heather, w.lichen, w.bush, w.trees, ...(w.thorn ? [w.thorn] : []), ...(w.thyme ? [w.thyme] : [])], a);
-    if (rules >= 35) dust(s, soil, bare(w), drought(a), rules >= 36 ? rock : undefined);
-    rain(h, s, rules >= 2 ? rock : undefined, w.plants, w.stonecrop, w.moss, w.heather, rules >= 52 ? home : w.bush, w.trees);   // rule 52: the roots of sea buckthorn hold the ground
-    if (rules >= 13) slide(h, s, rock);
-    if (rules >= 28 && a >= MUSSEL) cling(w.mussels ??= new Float32Array(N * N), s, a);
-    if (rules >= 29 && a >= DUNE) bind(w.dune ??= new Float32Array(N * N), h, s, a);
-    if (rules >= 41 && a >= GRASS) meadow(w, a);
-    let cut = rules >= 5 ? waves(h, s, rock, w.plants, w.mussels, w.dune, w.seagrass) : 0;
-    if (rules >= 27 && storm(a)) { for (let k = 0; k < 4; k++) cut += waves(h, s, rock, w.plants, w.mussels, w.dune, w.seagrass); if (w.seagrass) tear(w); if (w.dune) for (let i = 0; i < N * N; i++) w.dune[i] *= 0.8; if (w.mussels) for (let i = 0; i < N * N && !made; i++) w.mussels[i] *= 0.7; for (let i = 0; i < N * N; i++) if (h[i] > 15) w.trees[i] *= 0.8; }
-    if (rules >= 21) settleSand(w.sand ??= new Float32Array(N * N), cut, h, s, rock, [soil, w.film, w.plants, w.stonecrop, w.moss, w.heather, w.lichen, w.bush, w.trees, w.worms, w.crickets, w.bees, w.butterflies, w.mantises, w.lizards, w.snails, w.tortoises, w.frogs, w.salamanders, w.mussels, w.dune, w.crabs, w.agave, w.thorn, w.thyme, w.snakes, w.rabbits, w.rats, w.owls, w.beetles, w.cats, w.goats, w.thrushes, w.dormice, w.squirrels, w.bats]);
-    if (rules >= 66 && a >= XENOBOT) gather(w, a, [soil, w.film, w.plants, w.stonecrop, w.moss, w.heather, w.lichen, w.bush, w.trees, w.worms, w.crickets, w.bees, w.butterflies, w.mantises, w.lizards, w.snails, w.tortoises, w.frogs, w.salamanders, w.mussels, w.dune, w.crabs, w.agave, w.thorn, w.thyme, w.snakes, w.rabbits, w.rats, w.owls, w.beetles, w.cats, w.goats, w.thrushes, w.dormice, w.squirrels, w.bats]);
-    if (rules >= 62 && a >= DRIFT) strand(w, a);
-    if (rules >= 82 && a >= WHALE) swim(w, a);
-    if (rules >= 18 && a >= CRAB) scuttle(w.crabs ??= new Uint8Array(N * N), h, s, rock, soil, w.plants, a);
-    if (rules >= 36) shallow(h, s, soil, rock);
+    if (on(40) && a >= TREE) topple(w, a);
+    if (on(39)) shade(w);
+    if (on(67) && a >= WIRED) steer(w, a);
+    if (on(68) && a >= MEMORY) crew(1, t => remember(w, t));
+    if (on(32) && a >= FROG) { w.frogs ??= new Float32Array(N * N); w.tadpoles ??= new Uint8Array(N * N); croak(w, a); }
+    if (on(33) && a >= SALAMANDER) { w.salamanders ??= new Float32Array(N * N); w.larvae ??= new Uint8Array(N * N); lurk(w, a); }
+    if (on(65) && a >= FLATWORM) regrow(w, a);
+    if (on(38) && a >= SNAKE) slither(w, a);
+    if (on(63) && a >= PROGRAM) compute(w, a, on(69) && a >= WAGE ? hire(w, a, on(71) && a >= SCALE ? 2 : on(70) && a >= CONTRACT ? 1 : 0, on(72) && a >= BRANCH, on(73) && a >= PURSE) : null);
+    if (on(76) && a >= ARK && !(on(81) && a >= BEACON)) keep(w, a);
+    if (on(64) && a >= SLIME) ooze(w, a);
+    if (on(14)) decay(soil, w.film, s, [w.plants, w.stonecrop, w.moss, w.heather, w.lichen, w.bush, ...(w.thorn ? [w.thorn] : [])], w.crickets);
+    if (on(22) && a >= WORM) burrow(w.worms ??= new Uint8Array(N * N), h, s, soil, [w.plants, w.stonecrop, w.moss, w.heather, w.lichen, w.bush, w.trees, ...(w.thorn ? [w.thorn] : []), ...(w.thyme ? [w.thyme] : [])], a);
+    if (on(35)) dust(s, soil, bare(w), drought(a), on(36) ? rock : undefined);
+    rain(h, s, on(2) ? rock : undefined, w.plants, w.stonecrop, w.moss, w.heather, on(52) ? home : w.bush, w.trees);   // rule 52: the roots of sea buckthorn hold the ground
+    if (on(13)) slide(h, s, rock);
+    if (on(28) && a >= MUSSEL) cling(w.mussels ??= new Float32Array(N * N), s, a);
+    if (on(29) && a >= DUNE) bind(w.dune ??= new Float32Array(N * N), h, s, a);
+    if (on(41) && a >= GRASS) meadow(w, a);
+    if (on(83) && a >= KELP) { sway(w, a); if (sea(a) > 0) for (let i = 0; i < N * N; i++) w.kelp[i] *= 0.7; }
+    let cut = on(5) ? waves(h, s, rock, w.plants, w.mussels, w.dune, w.seagrass, w.calm) : 0;
+    if (on(27) && storm(a)) { for (let k = 0; k < 4; k++) cut += waves(h, s, rock, w.plants, w.mussels, w.dune, w.seagrass, w.calm); if (w.kelp) wrack(w, a); if (w.seagrass) tear(w); if (w.dune) for (let i = 0; i < N * N; i++) w.dune[i] *= 0.8; if (w.mussels) for (let i = 0; i < N * N && !made; i++) w.mussels[i] *= 0.7; for (let i = 0; i < N * N; i++) if (h[i] > 15) w.trees[i] *= 0.8; }
+    if (on(21)) settleSand(w.sand ??= new Float32Array(N * N), cut, h, s, rock, [soil, w.film, w.plants, w.stonecrop, w.moss, w.heather, w.lichen, w.bush, w.trees, w.worms, w.crickets, w.bees, w.butterflies, w.mantises, w.lizards, w.snails, w.tortoises, w.frogs, w.salamanders, w.mussels, w.dune, w.crabs, w.agave, w.thorn, w.thyme, w.snakes, w.rabbits, w.rats, w.owls, w.beetles, w.cats, w.goats, w.thrushes, w.dormice, w.squirrels, w.bats]);
+    if (on(66) && a >= XENOBOT) gather(w, a, [soil, w.film, w.plants, w.stonecrop, w.moss, w.heather, w.lichen, w.bush, w.trees, w.worms, w.crickets, w.bees, w.butterflies, w.mantises, w.lizards, w.snails, w.tortoises, w.frogs, w.salamanders, w.mussels, w.dune, w.crabs, w.agave, w.thorn, w.thyme, w.snakes, w.rabbits, w.rats, w.owls, w.beetles, w.cats, w.goats, w.thrushes, w.dormice, w.squirrels, w.bats]);
+    if (on(62) && a >= DRIFT) strand(w, a);
+    if (on(82) && a >= WHALE) swim(w, a);
+    if (on(18) && a >= CRAB) scuttle(w.crabs ??= new Uint8Array(N * N), h, s, rock, soil, w.plants, a);
+    if (on(36)) shallow(h, s, soil, rock);
     if (before) warm(w, before, a);
     if (were) stray(w, were, a);
-    if (rules >= 49 && a === STONE) strike(w);
+    if (on(49) && a === STONE) strike(w);
   }
 
   // Rule 36, own soils: heavy red soil stays on hard rock (see creep and dust), pale soft rock and beaches never get deep soil.
@@ -628,6 +645,36 @@
       g[i] *= made ? 0.85 : 0.7;
     }
     for (let i = 0; i < N * N; i++) if (fed[i] && !sea[i]) soil[i] += 0.05 * (1 - soil[i]);
+  }
+
+  // Rule 83, kelp: a forest in the sea on hard rock, 2 to 8 cells from land. Urchins graze it bare and starve, so forest and bare floor take turns.
+  // It calms the waves on the shore within 5 cells. A storm tears some out, which feeds that shore. In a weak magnetic field its spores stray farther.
+  const KELP = 980;
+  function sway(w, age) {
+    const { s: sea, rock, mussels } = w, k = w.kelp ??= new Float32Array(N * N), u = w.urchins ??= new Uint8Array(N * N), d = new Float32Array(N * N), fit = new Uint8Array(N * N), full = [], places = [];
+    for (let i = 0; i < N * N; i++) d[i] = sea[i] ? 99 : 0;   // d: steps to land, found in two sweeps
+    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const i = y * N + x; d[i] = Math.min(d[i], d[i - 1] + 1, d[i - N] + 1, d[i - N - 1] + 1.4, d[i - N + 1] + 1.4); }
+    for (let y = N - 2; y > 0; y--) for (let x = N - 2; x > 0; x--) { const i = y * N + x; d[i] = Math.min(d[i], d[i + 1] + 1, d[i + N] + 1, d[i + N + 1] + 1.4, d[i + N - 1] + 1.4); if (d[i] >= 2 && d[i] <= 8 && rock[i] <= 0.7 && !(mussels && mussels[i] > 0.5)) { fit[i] = 1; places.push(i); } }
+    for (let i = 0; i < N * N; i++) if (k[i]) { if (!fit[i]) k[i] = 0; else { k[i] += 0.15 * (1 - k[i]); if (k[i] > 0.5) full.push(i); } }
+    if (places.length && !k.some(v => v > 0)) k[places[Math.floor(hash(age, 5, SEED + 20500) * places.length)]] = 0.2;
+    const far = Math.round(6 + 4 * (1 - field(age)));
+    for (const i of full) if (hash(i, age, SEED + 20501) < 0.1) {
+      const j = away(i, far, age, SEED + 20502); if (j < 0 || !fit[j] || k[j]) continue;
+      let all = 0, grown = 0; near(j, 3, q => { if (fit[q]) { all++; grown += k[q] > 0.5; } }); if (grown < 0.6 * all) k[j] = 0.1;
+    }
+    const old = []; for (let i = 0; i < N * N; i++) if (u[i]) old.push(i);
+    if (!old.length && full.length > 40 && age % 20 === 0) u[full[Math.floor(hash(age, 6, SEED + 20503) * full.length)]] = 1;
+    for (const i of old) {
+      if (!sea[i]) { u[i] = 0; continue; }
+      if (k[i] > 0.1) { k[i] = Math.max(0, k[i] - 0.5); if (hash(i, age, SEED + 20504) < 1 / 4) { const j = away(i, 2, age, SEED + 20505); if (j >= 0 && k[j] > 0.3) u[j] = 1; } continue; }
+      k[i] = 0; const next = []; near(i, 2, j => { if (k[j] > 0.3 && !u[j]) next.push(j); });
+      if (next.length) { u[i] = 0; u[next[Math.floor(hash(i, age, SEED + 20506) * next.length)]] = 1; } else if (hash(i, age, SEED + 20507) < 1 / 5) u[i] = 0;
+    }
+    const calm = w.calm = new Uint8Array(N * N); for (const i of full) if (k[i] > 0.5) near(i, 5, j => { if (d[j] === 0) calm[j] = 1; });
+  }
+  function wrack(w, age) {   // after a storm
+    const { h, s: sea, soil, rock, kelp: k, calm, crabs } = w, sandy = beach(h, sea, rock);
+    for (let i = 0; i < N * N; i++) { k[i] *= 0.8; if (calm[i] && !sea[i]) { soil[i] += 0.05 * (1 - soil[i]); if (sandy[i] && crabs && !crabs[i] && hash(i, age, SEED + 20508) < 1 / 10) crabs[i] = 1; } }
   }
 
   // Rule 46, rats: they come ashore, nest where bushes, trees or shore plants feed them, gnaw seedlings and eat slow small animals.
@@ -946,7 +993,7 @@
   function keep(w, age) {
     const { s: sea, ponds } = w, ark = w.ark ??= { money: 0, last: {}, gone: {}, count: 0, of: {} }, freed = w.freed ??= new Uint16Array(N * N); let draw = 0;
     const roll = () => hash(draw++, age, SEED + 20420), any = all => all[Math.floor(roll() * all.length)];
-    ark.money = Math.min(400, ark.money + 10);
+    ark.money = Math.min(400, ark.money + (w.steward ? w.steward.pick === 2 ? 25 : 5 : 10));
     for (const k of SAVED) if (w[k]) {
       const at = []; for (let i = 0; i < N * N; i++) if (w[k][i] > 0) at.push(i);
       if (at.length) { ark.last[k] = at; ark.gone[k] = 0; } else ark.gone[k] ||= age;
@@ -1115,6 +1162,29 @@
     });
   }
 
+  // Rule 84, the steward: a small AI. Every 40 ages it reads five senses (green ground, water, kinds alive, forest, few rats) and finds the worst one.
+  // Then it sends one of four crews to work harder: damkeepers, rememberers, the ark keeper or the nut planters. The work of all four together stays the same.
+  // It is told nothing about what they do. It learns from how the five senses change: a table of 5 needs by 4 crews, one time in seven it tries something else.
+  // w.stewardry: 'chance' lets it choose blindly, to see what learning is worth.
+  const STEWARD = 940;
+  function senses(w) {
+    const { s: sea } = w; let land = 0, green = 0, water = 0, wood = 0, rats = 0; const covers = GREEN.map(k => w[k]).filter(Boolean);
+    for (let i = 0; i < N * N; i++) { if (sea[i]) continue; land++; if (w.ponds && w.ponds[i]) water++; if (w.trees && w.trees[i] > 0.5) wood++; if (w.rats && w.rats[i]) rats++; let sum = 0; for (const c of covers) sum += c[i]; if (sum >= 0.3) green++; }
+    const alive = SAVED.filter(k => w[k] && w[k].some(v => v > 0)).length, cap = v => Math.max(0, Math.min(1, v));
+    return [cap(1 - (1 - green / land) / 0.4), cap(water / 100), alive / SAVED.length, cap(wood / land / 0.35), cap(1 - rats / 300)];
+  }
+  function guide(w, age) {
+    const o = w.steward ??= { table: Array.from({ length: 5 }, () => [0, 0, 0, 0]), pick: -1, need: -1, health: 0, turns: 0, chosen: [0, 0, 0, 0], log: [] };
+    if (age % 40 !== 0) return;
+    const now = senses(w), health = now.reduce((x, y) => x + y) / 5;
+    if (o.pick >= 0) { const row = o.table[o.need].slice(); row[o.pick] += 0.25 * (100 * (health - o.health + now[o.need] - o.now[o.need]) - row[o.pick]); o.table = o.table.map((x, n) => n === o.need ? row : x); }
+    const need = now.indexOf(Math.min(...now)), roll = n => hash(n, age * 16 + (w.place ?? 0), SEED + 20520), row = o.table[need];
+    let pick = Math.floor(4 * roll(1)); if (w.stewardry !== 'chance' && roll(0) > 1 / 7) { const best = Math.max(...row), tops = row.map((v, n) => v === best ? n : -1).filter(n => n >= 0); pick = tops[Math.floor(roll(2) * tops.length)]; }
+    w.steward = { ...o, need, pick, health, now, turns: o.turns + 1, chosen: o.chosen.map((v, n) => v + (n === pick)) };
+  }
+
+  function agree(w, tables) { const o = w.steward; w.steward = { ...o, table: o.table.map((row, n) => row.map((v, k) => v + 0.2 * (tables.reduce((x, t) => x + t[n][k], 0) / tables.length - v))) }; }   // what the stewards of all islands have learned, a fifth of the way
+
   // Rule 80, neighbours: the 13 rock patterns are 13 islands in a ring in one sea. After a storm driftwood carries small animals from a wooded shore
   // to one of the two islands next door, and the wind carries fliers. Half of it is lost at sea. Frogs and salamanders cannot stand salt water.
   // leave() takes them off one island; come() sets them down on the next. Whoever runs the islands carries the list across.
@@ -1191,7 +1261,7 @@
       if (lost) { w.bones.push([shore, age]); return; }
       sandy ||= beach(w.h, sea, w.rock);
       near(c, 10, j => {
-        if (sea[j]) for (const g of [grass, mussels]) { if (g && g[j]) g[j] += 0.1 * (1 - g[j]); }
+        if (sea[j]) for (const g of [grass, mussels, w.kelp]) { if (g && g[j]) g[j] += 0.1 * (1 - g[j]); }
         else { soil[j] += 0.02 * (1 - soil[j]); if (sandy[j] && crabs && !crabs[j] && hash(j, age * 32 + v, SEED + 20490) < 1 / 30) crabs[j] = 1; }
       });
     });
@@ -1226,7 +1296,7 @@
     const { s: sea, soil, trees, crickets, beetles } = w, k = w.bats ??= new Uint8Array(N * N);
     const ok = i => { if (sea[i] || !(trees[i] > 0.5)) return false; let n = 0; near(i, 8, j => { n += crickets[j]; }); return n >= (made ? 10 : 30); };
     for (const i of lodge(k, ok, BAT, age, 20300)) {
-      near(i, 8, j => { crickets[j] *= 0.98; if (beetles[j] && hash(j, age * 7 + i, SEED + 20301) < 1 / 2) beetles[j] = 0; });
+      near(i, 8, j => { crickets[j] *= 0.98; if (beetles?.[j] && hash(j, age * 7 + i, SEED + 20301) < 1 / 2) beetles[j] = 0; });
       for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const j = i + y * N + x; if (sea[j] === 0) soil[j] += 0.05 * (1 - soil[j]); }
       if (hash(i, age, SEED + 20302) < 1 / 20) { k[i] = 0; continue; }
       if (hash(i, age, SEED + 20303) < 1 / 10) split(k, ok, i, 15, 6, hash(i, age, SEED + 20304));
@@ -1249,7 +1319,7 @@
         if (berry(j) && !sea[j]) shrubs.push(j);
         if (made) return;
         if (snails[j] && hash(j, age * 7 + i, SEED + 20261) < 1 / 10) snails[j] = 0;
-        if (beetles[j] && hash(j, age * 7 + i, SEED + 20262) < 1 / 2) beetles[j] = 0;
+        if (beetles?.[j] && hash(j, age * 7 + i, SEED + 20262) < 1 / 2) beetles[j] = 0;
       });
       near(i, 3, j => { if (!made) crickets[j] *= 0.95; if (rats[j]) end += 1 / 40; }); near(i, 7, j => { if (cats[j]) end += 1 / 10; });
       for (let n = 0; n < (made ? 3 : 1); n++) {
@@ -1399,13 +1469,14 @@
   }
 
   // Rule 5, waves: the sea wears down every cell it touches, faster in soft rock. Changes h, sea and plants in place.
-  function waves(h, sea, soft, plants, banks, dune, grass) {
+  function waves(h, sea, soft, plants, banks, dune, grass, calm) {
     const drowned = []; let cut = 0;   // cut: how much ground the waves took, for rule 21
     for (let i = N; i < N * N - N; i++) {
       if (sea[i]) continue;
       let open = 0;
       for (let k = 0; k < 8; k++) { const j = i + DY[k] * N + DX[k]; open += sea[j] * (banks ? 1 - 0.7 * banks[j] : 1) * (grass ? 1 - 0.4 * grass[j] : 1); }
       if (!open) continue;
+      if (calm && calm[i]) open *= 0.7;
       if (dune) open *= 1 - (made ? 0.75 : 0.6) * dune[i];
       cut += Math.min(h[i], 0.6 * (open / 8) * soft[i]);
       h[i] -= 0.6 * (open / 8) * soft[i];
@@ -1562,8 +1633,12 @@
 
   // Rule 27, bad weather: which kind an age has, and what drought, fire and the wind of a storm do. The waves of a storm are in step().
   const WEATHER = 200;
-  const drought = age => age >= WEATHER && hash(age, 7, SEED + 20060) < 0.05;
-  const storm = age => age >= WEATHER && hash(age, 7, SEED + 20061) < 0.05;
+  // Rule 86, the warm and the cold sea: like El Nino and La Nina, the sea swings every 2 to 7 ages. Droughts come only in the warmest quarter of the ages, storms only in the coldest.
+  // There is as much bad weather as before, but it comes in clumps. A warm sea also thins the kelp.
+  const SWING = 1020, swing = age => Math.sin(age * 2 * Math.PI / 4.7) + Math.sin(age * 2 * Math.PI / 3.3 + 1) + 0.8 * Math.sin(age * 2 * Math.PI / 13.1 + 2), WARM = 0.81;
+  const sea = age => !swinging || age < SWING ? 0 : swing(age) > WARM ? 1 : swing(age) < -WARM ? -1 : 0;   // 1 warm, -1 cold
+  const drought = age => age >= WEATHER && hash(age, 7, SEED + 20060) < (swinging && age >= SWING ? sea(age) > 0 ? 0.2 : 0 : 0.05);
+  const storm = age => age >= WEATHER && hash(age, 7, SEED + 20061) < (swinging && age >= SWING ? sea(age) < 0 ? 0.2 : 0 : 0.05);
   // Rule 31, ponds: where a river hardly drops, fresh water stands still. 1 dries out in a drought, 2 keeps its water.
   function ponds(h, sea, dry) {
     const { flow, to, order, count } = drain(h, sea), p = new Uint8Array(N * N);
@@ -1576,6 +1651,7 @@
   function parch(h, sea, soil, wet, snails, trees, age, ponds) {
     const flow = drain(h, sea).flow, damp = new Uint8Array(N * N);
     if (ponds) for (let i = 0; i < N * N; i++) if (ponds[i]) for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) damp[i + y * N + x] = 1;
+    if (mist) for (let i = 0; i < N * N; i++) if (mist[i] > 0.2) damp[i] = 1;   // rule 85: fog comes in dry years too
     for (let i = 0; i < N * N; i++) if (!sea[i]) {
       if (snails[i] && trees[i] < 0.5 && flow[i] < 20) snails[i] = 0;
       for (const t of wet) t[i] *= soil[i] < 0.6 ? (damp[i] ? 0.8 : 0.6) : (damp[i] ? 0.9 : 0.8);
@@ -1651,5 +1727,5 @@
     return { land: w.count, rivers: mouths.filter(m => m >= 0.02).length, largest: mouths[0], top: [top % N, (top / N) | 0], height: h[top] };
   }
 
-  root.Island = { swim, offshore, leave, come, calling, want, match, take, put, N, STEPS, bowl, strike, birth, drain, shower, bare, dust, AGAVE, store, SNAKE, slither, shade, topple, meadow, tear, nibble, prowl, gnaw, hoot, sun, warm, field, stray, rain, rock, ARRIVE, land, birds, spread, waves, film, creep, CROP, stonecrop, roll, SPORES, moisten, HEATH, heather, blow, CRUST, crust, BUSH, thicket, HOME, thickets, hop, slide, decay, fly, BEE, buzz, CRAB, beach, scuttle, settleSand, WORM, burrow, TREE, forest, LIZARD, bask, ooze, regrow, gather, steer, remember, KNOWN, hire, COMMANDS, command, carries, compute, SNAIL, graze, TORTOISE, plod, drought, storm, parch, burn, MUSSEL, cling, DUNE, bind, live, flutter, HUNT, hunt, cover, measure, coast: h => Uint8Array.from(h, v => v <= 0 ? 1 : 0) };
+  root.Island = { senses, agree, sway, SLIM, SMALL, swim, offshore, leave, come, calling, want, match, take, put, N, STEPS, bowl, strike, birth, drain, shower, bare, dust, AGAVE, store, SNAKE, slither, shade, topple, meadow, tear, nibble, prowl, gnaw, hoot, sun, warm, field, stray, rain, rock, ARRIVE, land, birds, spread, waves, film, creep, CROP, stonecrop, roll, SPORES, moisten, HEATH, heather, blow, CRUST, crust, BUSH, thicket, HOME, thickets, hop, slide, decay, fly, BEE, buzz, CRAB, beach, scuttle, settleSand, WORM, burrow, TREE, forest, LIZARD, bask, ooze, regrow, gather, steer, remember, KNOWN, hire, COMMANDS, command, carries, compute, SNAIL, graze, TORTOISE, plod, drought, storm, parch, burn, MUSSEL, cling, DUNE, bind, live, flutter, HUNT, hunt, cover, measure, coast: h => Uint8Array.from(h, v => v <= 0 ? 1 : 0) };
 })(typeof self !== 'undefined' ? self : globalThis);
