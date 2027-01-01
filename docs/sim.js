@@ -37,7 +37,7 @@
   // Where each drop goes next. Floods upward from the sea, so hollows fill and overflow.
   // Within one age many rules ask for the same drainage, so the last answer is kept until rain or waves change the ground.
   let made = false;   // made: the twin island, where every kind of life is a modified, hybrid or artificial one. Set by live() from w.made.
-  let last = null, clouds = false, mist = null, swinging = false;   // clouds: rule 34 is at work, set by live()
+  let last = null, clouds = false, mist = null;   // clouds: rule 34 is at work, set by live()
   function drain(h, sea) {
     if (!last || last.h !== h || last.sea !== sea || last.clouds !== clouds || last.mist !== mist) last = { h, sea, clouds, mist, way: follow(h, sea) };
     return last.way;
@@ -198,13 +198,81 @@
     }
   }
 
+  // Rule 96, beard lichen: long grey lichen hangs in trees where fog comes. It lives on fog and air, grows slowly, and combs more water out of the clouds.
+  // Pieces break off and drift to trees close by. Squirrels eat it in winter and line their nests with it, as real ones do.
+  const BEARD = 1450;
+  function drape(w, age) {
+    const { s: sea, trees, soil, fog } = w, k = w.beard ??= new Float32Array(N * N), wet = i => !sea[i] && trees[i] >= 0.5 && fog && fog[i] > 0;
+    let any = false; for (let i = 0; i < N * N; i++) if (k[i] > 0) { if (sea[i] || trees[i] < 0.5) k[i] = 0; else any = true; }
+    if (!any && (age - BEARD) % 100 === 0) {   // birds bring the first pieces
+      const all = []; for (let i = 0; i < N * N; i++) if (wet(i)) all.push(i);
+      for (let n = 0; n < 5 && all.length; n++) k[all[Math.floor(hash(n, age, SEED + 20960) * all.length)]] = 0.1;
+    }
+    const old = Float32Array.from(k);
+    for (let i = 0; i < N * N; i++) {
+      const v = old[i]; if (!v) continue;
+      if (!wet(i)) { k[i] = v < 0.02 ? 0 : v * 0.9; continue; }
+      k[i] = Math.min(1, k[i] + 0.06 * v * (1 - v)); soil[i] += 0.01 * v * (1 - soil[i]);
+      if (v >= 0.3 && hash(i, age, SEED + 20965) < 1 / 10) { const j = away(i, 4, age, SEED + 20966); if (j >= 0 && wet(j) && k[j] < 0.1) k[j] = 0.1; }
+    }
+    for (const nests of [w.squirrels, w.thrushes]) if (nests) for (let i = 0; i < N * N; i++) if (nests[i] && wet(i) && k[i] < 0.1 && hash(i, age, SEED + 20970) < 1 / 3) {   // they carry it to their nests
+      let near8 = false; near(i, 8, j => { if (old[j] >= 0.3) near8 = true; }); if (near8) k[i] = 0.1;
+    }
+  }
+  const bearded = (w, i) => { let food = false; if (w.beard) near(i, 3, j => { if (w.beard[j] >= 0.3) food = true; }); return food; };
+
   // Rule 85, fog: clouds from the sea lie on the hills that face the wind. Trees comb water out of them, bare ground does not.
   // As in the laurel forests of the Canary Islands and the coast redwoods: the water drips down, feeds the streams, and comes in dry years too.
   const FOG = 1000, LOW = 8, HIGH = 22, DRIP = 0.6;
   function comb(w) {
     const f = new Float32Array(N * N), side = shower(w.h, w.s, true);
-    for (let i = 0; i < N * N; i++) if (!w.s[i] && side[i] > 0 && w.h[i] >= LOW && w.h[i] <= HIGH && w.trees[i] > 0.1) f[i] = DRIP * w.trees[i];
+    for (let i = 0; i < N * N; i++) if (!w.s[i] && side[i] > 0 && w.h[i] >= LOW && w.h[i] <= HIGH && w.trees[i] > 0.1) f[i] = DRIP * w.trees[i] * (w.beard ? 1 + 0.5 * w.beard[i] : 1);
     return f;
+  }
+
+  // Rule 86, antenna fungus: a tiny guest that lives inside green plants, trees and moss, with one gene that radio waves switch on. Awake, it lets its host
+  // stand a drought almost unhurt, but it costs the host some growth and the guest does not spread. Asleep it costs nothing and spreads to hosts close by.
+  // It hears the real Sun: the 10.7 cm radio glow measured in Canada, one month for one age, from February 1947 on (Penticton, Natural Resources Canada; by way
+  // of GFZ Potsdam, CC BY 4.0). Every guest carries its own trigger, 0 to 1: the share of all months too quiet to wake it. Young ones get nearly the same trigger.
+  // Fungi that help their host stand drought are real, and so are radio-switched genes (Stanley and others 2012, with iron particles), though how those work is disputed. This one is invented.
+  const ANTENNA = 1040, GLOW = '5n6k7c796b5z6f5k5t504w4c3q3s5s6a5g534t4k4f4l5d54645o534b4e4g4v4s4y504l473z3u4k4d3l3q3d2r2s2u2t302u2u3j4p4i38323a2y2w2u2n2e272c292d2h2l292b2b2e2b211y2920211y2322201z1z1x1x201x1w1v1w1y1y2121232c2a23252b2h2f2j2n343m3r3x4n4h4m4j4a4j5e5l5m6y726f575i5k5t70625m7f7v777y705w706u6364686l6s6c5t6m7m5s6d5v5x615n6i5e4l55525n4r434o4j4i4k4u4k3y453u3e2y2x2x2r32382y352p2i2n2n2u2s2o2q2j29252h2g2d2a272826272g2c24292d2d2a26232524211x1x1v1x1y2122272723222026252223252826262g2c2i2p2r2o2z2z3331353h44434h3m3z3c3w4a3o3s414j594t3z3l4b3y3t3y3x483v44494b4s4b414i3t3z3t4a4d404e4v4e4i4o4b483u3z444i494j3u3439322u39362w2z363h373y3k353m3r3e3i363d2u2v2u2r2s2x2p2j2c2b2y2g2a2c2b29272e2j2e2k2b2g2q2i292522201z1y1y252i28242923231z25241z1z1w2321242125252a2526282k292c2s2p2m2u32413y45423y3n364e4e484v5n5o564u4l504m4t5k626g5o5q5k4o5s685d554m545o626b4v5p5p675f4d5c6563685s5s4z5y5u4i414s4g4o4l4i4n5j3y3f3b3b3t3v3h3g31342k2l383x3e3l3k2s2h2c26222424222221232824271z1x232223212c2523211w1y1w1x2b25212120222d2g262c2i2e2q2t2m302x373f373v494a494q4c5k6j665p5a5a6o52616a5t6j5x5u4y59555a4r51674x52545p6d6r6e5j5a5r5w5u515l4s68626g4r4f3h393o3e393o413v3d3z3s3834312r2m2f2s2o2x372s2i2728252924272g292c2b2e2d26232422222026222123201z1x1y1y1z201x1x27262222212223201z272o2d2s2r2l2l30302z30363s3u393w463z3y3i39444q4m4r3s4l5c4q4f4u5s5455505p4j524o514u4n434y5h454u3n4j6i5s606x6b5p505a4y4550544w4n4p4d403h3p3j393l3k3e344b4a38362z342t2s2p3c322v2y362n2u2p2i2e2s2l2p2k3b252e2j2b25232h2925242726222e2u2c2620202221201x1v1w1y27221z211y1w1u1u1u1v1w1x1x1y1y1x1y1z1x1w1v1y202225292d2b2422202827292a2a2c2b2n3x352o2o2m2u3r3t493x3p2z37353e3d3s383f3f3d303j2w333h3n3238372v3o44444g4q46403m3e3t3h444b4b4f3y3l3i3l3c3j2z2z2u2w32352v2w2k2l2l2a2e2d2g2e272325252329222326262l2420201y201w1y1z201y1x1w1y1x1y201z20201z1w1v1v1w1v1y1z201z1y1y1x1x1x201z232i2f24222323232829262f2i2f2v2w313c3n3q383h3a3r3p3f44524y4e424c4i4x4a4a3z4c474k4t4b4h58565n6w5g665l5h5a564k4j3r3n3u4e4b3w3x4g473s3n3c3i3v3s382y3132'.match(/../g).map(t => parseInt(t, 36));
+  const month = age => ((age - ANTENNA) % GLOW.length + GLOW.length) % GLOW.length, LOUD = (() => { const s = [...GLOW].sort((a, b) => a - b); return GLOW.map(v => s.indexOf(v) / s.length); })();
+  const loud = age => LOUD[month(age)], hosts = w => [w.plants, w.moss, w.heather, w.bush, w.trees, w.thorn].filter(Boolean);
+  function wake(w, age) {   // before the drought. Gives [cell, [what grows there]] for all that are awake
+    const { s: sea } = w, green = hosts(w), t = w.tuned ??= new Float32Array(N * N), r = Math.max(loud(age), w.call || 0), old = [], held = [];
+    const home = i => { if (sea[i]) return false; let sum = 0; for (const c of green) sum += c[i]; return sum > 0.3; };
+    if (age % 100 === ANTENNA % 100 && !t.some(v => v > 0)) { const free = []; for (let i = 0; i < N * N; i++) if (home(i)) free.push(i); for (let n = 0; n < 100 && free.length; n++) t[free[Math.floor(hash(n, age, SEED + 20600) * free.length)]] = 0.05 + 0.9 * hash(n, age, SEED + 20601); }
+    for (let i = 0; i < N * N; i++) if (t[i]) { if (home(i)) old.push([i, t[i]]); else t[i] = 0; }
+    for (const [i, gene] of old) {
+      if (hash(i, age, SEED + 20603) < 0.05) { t[i] = 0; continue; }
+      if (r > gene) { for (const c of green) c[i] *= 0.98; held.push([i, green.map(c => c[i])]); }
+      else if (hash(i, age, SEED + 20604) < 0.4) { const j = away(i, 3, age, SEED + 20606); if (j >= 0 && home(j) && !t[j]) t[j] = Math.min(0.999, Math.max(0.01, gene + 0.1 * (hash(i, age, SEED + 20608) - 0.5))); }
+    }
+    w.awake = held.length; return held;
+  }
+  function stand(w, held) {   // after the drought: hosts with a guest awake lost next to nothing, guests that slept mostly dried out
+    const green = hosts(w), up = new Uint8Array(N * N); for (const [i, was] of held) { up[i] = 1; green.forEach((c, k) => { c[i] = Math.max(c[i], 0.95 * was[k]); }); }
+    for (let i = 0; i < N * N; i++) if (w.tuned[i] && !up[i] && hash(i, w.age, SEED + 20609) < 0.6) w.tuned[i] = 0;
+  }
+
+  // Rule 87, the steward speaks: the small AI comes back with a radio mast and a barometer. The barometer falls before 8 of 10 droughts, and once in ten ages
+  // for nothing. Every age the steward calls or keeps silent, and a call wakes every guest on the island. Nobody tells it what a call does or what the
+  // barometer means. It learns from the plants: it tries both ways 20 times in either weather, then does what went better. w.stewardry 'chance', 'always' and 'never' are for the test.
+  const MAST = 1060, falls = (age, place) => hash(age, 11 + place, SEED + 20620) < (drought(age) ? 0.8 : 0.1);
+  // The plants themselves answer it: how much more or less the green changed where a guest lives than where none does, in the same weather, in percent.
+  const lush = (w, who) => { const n = [0, 0], c = hosts(w); for (let i = 0; i < N * N; i++) if (who[i]) for (const k of c) n[who[i] - 1] += k[i]; return n; };
+  const living = w => { const who = new Uint8Array(N * N), c = hosts(w); for (let i = 0; i < N * N; i++) if (!w.s[i]) { let n = 0; for (const k of c) n += k[i]; if (n > 0.3) who[i] = w.tuned && w.tuned[i] ? 2 : 1; } return who; };
+  function speak(w, age) {
+    const o = w.speaker ??= { q: { falling: [0, 0], steady: [0, 0] }, n: { falling: [0, 0], steady: [0, 0] }, was: null, calls: 0, right: 0, turns: 0 }, q = { ...o.q }, place = w.place ?? 0;
+    if (o.state && o.was[1] > 0) { const now = lush(w, o.who), better = 100 * (now[1] / o.was[1] - now[0] / o.was[0]); const row = q[o.state].slice(), n = o.n[o.state].slice(); n[o.act]++; o.n = { ...o.n, [o.state]: n }; row[o.act] += Math.max(0.02, 1 / n[o.act]) * (better - row[o.act]); q[o.state] = row; }
+    const state = falls(age, place) ? 'falling' : 'steady', row = q[state], roll = n => hash(age, n + 20 * place, SEED + 20630);
+    const act = w.stewardry === 'always' ? 1 : w.stewardry === 'never' ? 0 : w.stewardry === 'chance' ? +(roll(0) < 0.15) : Math.min(...o.n[state]) < 20 ? +(roll(0) < 0.33) : roll(1) < 0.05 ? +(roll(2) < 0.5) : +(row[1] > row[0]);
+    const who = living(w); w.call = act; w.speaker = { who, was: lush(w, who), q, n: o.n, state, act, calls: o.calls + act, turns: o.turns + 1 };
+  }
+  // A steward that learns alone failed on 3 of 13 islands, so every 20 ages the stewards of all islands put together what they counted. Whoever runs the islands does it. all: their speakers, in order.
+  function pool(all) {
+    const q = {}, n = {}; for (const k of ['falling', 'steady']) { n[k] = [0, 1].map(a => all.reduce((s, o) => s + o.n[k][a], 0) / all.length); q[k] = [0, 1].map(a => all.reduce((s, o) => s + o.n[k][a] * o.q[k][a], 0) / (n[k][a] * all.length || 1)); }
+    return { q, n };
   }
 
   // Rule 9, heather: a low shrub that needs the film and likes poor soil. Its light seeds blow up to 3 cells.
@@ -422,6 +490,34 @@
     for (let i = 0; i < N * N; i++) if (m[i]) { c[i] -= m[i]; if (c[i] < 0.5) c[i] = 0; }
   }
 
+  // Rule 91, egg cases: a mantis glues a case of hardened foam to a twig, as real ones do. The case lasts up to 40 ages. When crickets are there, one case in ten opens a year,
+  // so that not all young come out in the same, perhaps bad, year.
+  const CASE = 1200;
+  function wait(w, age) {
+    const { s: sea, mantises: m, crickets: c } = w, k = w.cases ??= new Uint8Array(N * N), twig = [w.plants, w.heather, w.bush, w.trees, w.thorn].filter(Boolean);
+    for (let i = 0; i < N * N; i++) {
+      if (k[i]) { if (sea[i]) k[i] = 0; else { k[i]--; if (!m[i] && c[i] >= 1.5 && hash(i, age, SEED + 20721) < 0.1) { m[i] = 0.5; k[i] = 0; } } }
+      if (m[i] >= 0.5) near(i, 3, j => { if (!k[j] && !m[j] && !sea[j] && hash(j, age, SEED + 20720) < 0.1 && twig.some(q => q[j] > 0.3)) k[j] = 40; });
+    }
+  }
+
+  // Rule 92, sod cutters: rich soil ends heather. As on real heaths, the top is cut off where heather stands near by or stood in the last 100 ages, and its old seed wakes.
+  // The robots do ten cells an age, never under trees, and lay each sod on the nearest bare ground.
+  const SODS = 1250;
+  function pare(w, age) {
+    const { s: sea, h, soil, film, heather: e } = w, z = w.seeds ??= new Uint8Array(N * N), to = drain(h, sea).to, soft = [w.plants, w.moss, w.stonecrop, w.lichen, w.bush, w.thorn].filter(Boolean), can = [];
+    for (let i = 0; i < N * N; i++) { if (sea[i]) z[i] = 0; else if (e[i] >= 0.5) near(i, 2, j => { if (!sea[j]) z[j] = 100; }); else if (z[i]) z[i]--; }
+    for (let i = 0; i < N * N; i++) if (z[i] && soil[i] > 0.65 && h[i] > 5 && h[i] - (sea[to[i]] ? 0 : h[to[i]]) <= 3 && !(w.trees && w.trees[i] >= 0.5) && !(w.ponds && w.ponds[i])) can.push(i);
+    can.sort((a, b) => hash(a, age, SEED + 20730) - hash(b, age, SEED + 20730));
+    const empty = bare(w, true), poor = []; for (let i = 0; i < N * N; i++) if (empty[i] && soil[i] < 0.3) poor.push(i);
+    w.cut = can.slice(0, 10);
+    for (const i of w.cut) {
+      const sod = soil[i] - 0.35; soil[i] = 0.35; film[i] = 1; for (const c of soft) c[i] = 0; e[i] = Math.max(e[i], 0.5);
+      let best = -1, d = 1e9; poor.forEach((j, n) => { const x = i % N - j % N, y = (i - i % N - j + j % N) / N, q = x * x + y * y; if (q < d) { d = q; best = n; } });
+      if (best >= 0) { soil[poor[best]] = Math.min(1, soil[poor[best]] + sod); poor.splice(best, 1); }
+    }
+  }
+
   // One age of the world w with the first so many rules. The order of the lines matters.
   // The slim island (28 December 2026): 14 rules that nothing misses are left out. w.without holds the rules that are left out.
   const SLIM = [49, 50, 53, 63, 64, 65, 66, 67, 69, 70, 71, 72, 73, 81];
@@ -429,7 +525,7 @@
   function live(w, rules) {
     const on = n => rules >= n && !(w.without && w.without.includes(n));
     if (w.without) for (const [n, k] of [[50, 'beetles'], [54, 'cats'], [60, 'bats'], [58, 'dormice'], [59, 'squirrels']]) if (!on(n)) w[k] ??= new Uint8Array(N * N);   // an empty layer, since other rules look into it
-    const a = ++w.age, { h, s, soil, rock } = w; clouds = on(34); mist = null; swinging = on(86); made = !!w.made; if (on(85) && a >= FOG) mist = w.fog = comb(w);
+    const a = ++w.age, { h, s, soil, rock } = w; clouds = on(34); mist = null; made = !!w.made; if (on(85) && a >= FOG) mist = w.fog = comb(w);
     const before = on(43) ? GREEN.map(k => w[k] && w[k].slice()) : null;
     const were = on(44) ? [...GROW, ...MOVE].map(k => w[k] && w[k].slice()) : null;
     if (on(6)) creep(w.film, soil, h, s, on(36) ? rock : undefined);
@@ -437,6 +533,7 @@
     if (on(3) && a >= ARRIVE) { if (!w.plants) { w.plants = land(s); if (on(4)) birds(w.plants, s); } spread(w.plants, h, s, soil); }
     if (on(7) && a >= CROP) roll(w.stonecrop ??= stonecrop(s), h, s, w.plants);
     if (on(9) && a >= HEATH) blow(w.heather ??= heather(s), h, s, w.plants, w.film, soil);
+    if (on(92) && a >= SODS && w.heather) pare(w, a);
     if (on(11) && a >= BUSH) thicket(w.bush ??= new Float32Array(N * N), h, s, soil, a);
     if (on(51) && a >= THORN) tangle(w, a);
     if (on(53) && a >= THYME) carpet(w, a);
@@ -449,10 +546,11 @@
     if (on(17) && a >= BEE) buzz(w.bees ??= new Uint8Array(N * N), h, s, soil, w.plants, w.moss, w.heather, w.bush, a, w.thyme);
     if (on(19) && a >= BEE) flutter(w.butterflies ??= new Uint8Array(N * N), s, w.plants, w.heather, w.bush, a, w.thyme);
     if (on(20) && a >= HUNT) hunt(w.mantises ??= new Float32Array(N * N), w.crickets, a);
+    if (on(91) && a >= CASE) wait(w, a);
     if (on(24) && a >= LIZARD) bask(w.lizards ??= new Float32Array(N * N), w.crickets, w.mantises, h, s, w.heather, w.bush, w.trees, a);
     if (on(25) && a >= SNAIL) graze(w.snails ??= new Uint8Array(N * N), h, s, soil, w.plants, w.moss, w.heather, w.trees, a);
     if (on(26) && a >= TORTOISE) plod(w.tortoises ??= new Uint8Array(N * N), h, s, w.plants, w.heather, w.bush, w.trees, a);
-    if (on(42) && a >= RABBIT) nibble(w, a);
+    if (on(42) && a >= RABBIT) nibble(w, a, on(93) && a >= WARREN && w.heather);
     if (on(77) && a >= REFUGE) fence(w, a);
     const out = on(77) && a >= REFUGE ? (kind, act) => shut(w, kind, act) : (kind, act) => act();   // rule 77: what lives in a refuge is out of reach
     if (on(55) && a >= GOAT) out('goats', () => climb(w, a, on(57) && a >= HUNGER));
@@ -460,6 +558,7 @@
     if (on(45) && a >= FOX) out('foxes', () => prowl(w, a));
     if (on(47) && a >= OWL) hoot(w, a);
     if (on(54) && a >= CAT) out('cats', () => stalk(w, a, on(61) && a >= ROAM));
+    if (on(94) && a >= EAGLE && w.owls && w.cats) soar(w, a, on(95) && a >= THICKET);
     if (on(56) && a >= THRUSH) nest(w, a);
     if (on(78) && a >= NUT) bear(w, a);
     if (on(84) && a >= STEWARD) guide(w, a);
@@ -467,22 +566,27 @@
     if (on(79) && a >= GRAFT) crew(3, t => graft(w, t));
     if (on(58) && a >= DORMOUSE) doze(w, a);
     if (on(59) && a >= SQUIRREL) bury(w, a);
-    if (on(60) && a >= BAT) flit(w, a);
+    singing = on(89) && a >= TOWER; if (on(60) && a >= BAT) flit(w, a);
     if (on(74) && a >= DAM) crew(0, t => dam(w, t, on(75) && a >= BASIN));
     if (on(31)) w.ponds = ponds(h, s, drought(a));
     if (on(37) && a >= AGAVE) store(w, a);
+    if (on(87) && a >= MAST) speak(w, a);
+    const kept = on(86) && a >= ANTENNA ? wake(w, a) : null;
     if (on(27) && drought(a)) {
       const held = on(78) && w.nuts ? [...w.nuts.keys()].filter(i => w.nuts[i]).map(i => [i, w.trees[i]]) : null;   // rule 78: nut trees stand a drought
       parch(h, s, soil, [w.plants, w.moss, w.heather, w.bush, w.trees, ...(w.thorn ? [w.thorn] : [])], w.snails, w.trees, a, w.ponds);
+      if (kept) stand(w, kept);
       if (held) held.forEach(([i, v]) => { w.trees[i] = v; });
       w.burnt = burn(s, soil, w.heather, home, w.trees, [w.plants, w.stonecrop, w.moss, w.heather, w.lichen, w.bush, w.trees, ...(w.agave ? [w.agave] : []), ...(w.thorn ? [w.thorn] : []), ...(w.thyme ? [w.thyme] : [])], [w.crickets, w.bees, w.butterflies, w.mantises, w.lizards, w.snails, w.tortoises, w.frogs, w.salamanders, w.snakes, w.rabbits, w.rats, w.owls, w.beetles, w.cats, w.goats, w.thrushes, w.dormice, w.squirrels, w.bats, w.programs], a);
     }
     if (on(10) && a >= CRUST) crust(w.lichen ??= new Float32Array(N * N), soil, s, rock, [w.plants, w.stonecrop, w.moss, w.heather, w.bush, ...(w.thorn ? [w.thorn] : []), ...(w.thyme ? [w.thyme] : [])]);
     if (w.ponds) for (const c of [w.plants, w.stonecrop, w.moss, w.heather, w.lichen, w.bush, w.trees, w.agave, w.thorn, w.thyme]) if (c) for (let i = 0; i < N * N; i++) if (w.ponds[i]) c[i] = 0;
     if (on(40) && a >= TREE) topple(w, a);
+    if (on(96) && a >= BEARD) drape(w, a);
     if (on(39)) shade(w);
     if (on(67) && a >= WIRED) steer(w, a);
     if (on(68) && a >= MEMORY) crew(1, t => remember(w, t));
+    if (on(90) && a >= SAUNA && w.ponds && w.crickets) stack(w, a);
     if (on(32) && a >= FROG) { w.frogs ??= new Float32Array(N * N); w.tadpoles ??= new Uint8Array(N * N); croak(w, a); }
     if (on(33) && a >= SALAMANDER) { w.salamanders ??= new Float32Array(N * N); w.larvae ??= new Uint8Array(N * N); lurk(w, a); }
     if (on(65) && a >= FLATWORM) regrow(w, a);
@@ -498,7 +602,8 @@
     if (on(28) && a >= MUSSEL) cling(w.mussels ??= new Float32Array(N * N), s, a);
     if (on(29) && a >= DUNE) bind(w.dune ??= new Float32Array(N * N), h, s, a);
     if (on(41) && a >= GRASS) meadow(w, a);
-    if (on(83) && a >= KELP) { sway(w, a); if (sea(a) > 0) for (let i = 0; i < N * N; i++) w.kelp[i] *= 0.7; }
+    if (on(83) && a >= KELP) sway(w, a);
+    shield = null; if (on(88) && a >= REEF) accrete(w, a);
     let cut = on(5) ? waves(h, s, rock, w.plants, w.mussels, w.dune, w.seagrass, w.calm) : 0;
     if (on(27) && storm(a)) { for (let k = 0; k < 4; k++) cut += waves(h, s, rock, w.plants, w.mussels, w.dune, w.seagrass, w.calm); if (w.kelp) wrack(w, a); if (w.seagrass) tear(w); if (w.dune) for (let i = 0; i < N * N; i++) w.dune[i] *= 0.8; if (w.mussels) for (let i = 0; i < N * N && !made; i++) w.mussels[i] *= 0.7; for (let i = 0; i < N * N; i++) if (h[i] > 15) w.trees[i] *= 0.8; }
     if (on(21)) settleSand(w.sand ??= new Float32Array(N * N), cut, h, s, rock, [soil, w.film, w.plants, w.stonecrop, w.moss, w.heather, w.lichen, w.bush, w.trees, w.worms, w.crickets, w.bees, w.butterflies, w.mantises, w.lizards, w.snails, w.tortoises, w.frogs, w.salamanders, w.mussels, w.dune, w.crabs, w.agave, w.thorn, w.thyme, w.snakes, w.rabbits, w.rats, w.owls, w.beetles, w.cats, w.goats, w.thrushes, w.dormice, w.squirrels, w.bats]);
@@ -1283,10 +1388,10 @@
   const SQUIRREL = 500;
   function bury(w, age) {
     const { s: sea, trees } = w, k = w.squirrels ??= new Uint8Array(N * N), wood = i => !sea[i] && trees[i] > 0.5;
-    const ok = i => { if (!wood(i)) return false; let n = -1; near(i, 3, j => { n += wood(j); }); return n >= (fed(w, i) ? 5 : 10); };
+    const ok = i => { if (!wood(i)) return false; let n = -1; near(i, 3, j => { n += wood(j); }); return n >= ((fed(w, i) || bearded(w, i)) ? 5 : 10); };
     for (const i of lodge(k, ok, SQUIRREL, age, 20290)) {
       for (let n = 0; n < (made ? 3 : 1); n++) { const j = away(i, 12, age, SEED + 20291 + 40 * n); if (j >= 0 && !sea[j] && trees[j] < 0.05) { trees[j] = 0.05; if (w.nuts && fed(w, i) && !(w.rats && w.rats[j])) w.nuts[j] = 1; } }
-      if (hash(i, age, SEED + 20293) < (fed(w, i) ? 1 / 10 : 1 / 5)) { k[i] = 0; continue; }
+      if (hash(i, age, SEED + 20293) < ((fed(w, i) || bearded(w, i)) ? 1 / 10 : 1 / 5)) { k[i] = 0; continue; }
       if (hash(i, age, SEED + 20294) < 2 / 5) split(k, ok, i, 8, 3, hash(i, age, SEED + 20295));
     }
   }
@@ -1294,13 +1399,33 @@
   const BAT = 520;
   function flit(w, age) {
     const { s: sea, soil, trees, crickets, beetles } = w, k = w.bats ??= new Uint8Array(N * N);
-    const ok = i => { if (sea[i] || !(trees[i] > 0.5)) return false; let n = 0; near(i, 8, j => { n += crickets[j]; }); return n >= (made ? 10 : 30); };
+    const tower = singing ? raise(w, age) : null;   // rule 89
+    const ok = i => { if (sea[i] || !(trees[i] > 0.5 || tower && tower.has(i))) return false; let n = 0; near(i, 8, j => { n += crickets[j]; }); return n >= (made ? 10 : 30); };
     for (const i of lodge(k, ok, BAT, age, 20300)) {
       near(i, 8, j => { crickets[j] *= 0.98; if (beetles?.[j] && hash(j, age * 7 + i, SEED + 20301) < 1 / 2) beetles[j] = 0; });
       for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const j = i + y * N + x; if (sea[j] === 0) soil[j] += 0.05 * (1 - soil[j]); }
       if (hash(i, age, SEED + 20302) < 1 / 20) { k[i] = 0; continue; }
-      if (hash(i, age, SEED + 20303) < 1 / 10) split(k, ok, i, 15, 6, hash(i, age, SEED + 20304));
+      if (hash(i, age, SEED + 20303) < 1 / 10) {
+        const call = tower && [...tower].filter(j => !k[j] && Math.hypot(j % N - i % N, Math.floor(j / N) - Math.floor(i / N)) <= 40);   // the young follow the call of the nearest empty tower
+        if (call && call.length) k[call.reduce((a, b) => Math.hypot(b % N - i % N, Math.floor(b / N) - Math.floor(i / N)) < Math.hypot(a % N - i % N, Math.floor(a / N) - Math.floor(i / N)) ? b : a)] = 1; else split(k, ok, i, 15, 6, hash(i, age, SEED + 20304));
+      }
     }
+    if (tower) w.indoors = [...tower].filter(i => k[i]);
+  }
+
+  // Rule 89, singing bat towers: robots raise wooden towers where many crickets are and no tree is needed. A tower plays the calls of bats, and young colonies
+  // come to it from up to 40 cells away. Neither cats nor owls get in. Bat towers are real (Campbell, Texas 1911), and so is calling bats with recordings.
+  // At most 8 stand on an island, 25 cells apart. When the crickets around one are gone, the robots take it down and look for a better place.
+  const TOWER = 1120; let singing = false;
+  function raise(w, age) {
+    const { s: sea, crickets, trees, ponds, bats: k } = w, food = i => { let n = 0; near(i, 8, j => { n += crickets[j]; }); return n; };
+    for (const i of w.indoors ?? []) if (!sea[i]) k[i] = 1;   // whatever hunted last age did not get in
+    w.towers = (w.towers ?? []).filter(i => !sea[i] && !(age % 10 === 0 && food(i) < 30));
+    if (age % 10 === 0 && w.towers.length < 8) {
+      let best = -1, most = 60; for (let i = 0; i < N * N; i++) if (!sea[i] && !(trees[i] > 0.5) && !(ponds && ponds[i]) && crickets[i] && !w.towers.some(j => Math.hypot(j % N - i % N, Math.floor(j / N) - Math.floor(i / N)) < 25)) { const n = food(i); if (n > most) { most = n; best = i; } }
+      if (best >= 0) w.towers.push(best);
+    }
+    return new Set(w.towers);
   }
 
   // Rule 56, song thrushes: nest in shrubs and trees near berries, eat snails, crickets and beetles, and plant shrubs where they rest.
@@ -1429,11 +1554,53 @@
     }
   }
 
+  // Rule 94, eagle owls: a pair of very large owls nests on open steep ground. It lives on rabbits, and it also takes cats and smaller owls, as real ones do.
+  const EAGLE = 1350;
+  // Rule 95, thickets: eagle owls hunt over open ground. Where trees stand on at least 6 in 10 cells within 2 cells, cats, squirrels and smaller owls are safe from them.
+  const THICKET = 1400;
+  function soar(w, age, thicket) {
+    const { s: sea, h, trees, rabbits, cats, owls, squirrels } = w, k = w.eagles ??= new Uint8Array(N * N), homes = [], there = [];
+    const steep = i => { let d = 0; near(i, 1, j => { d = Math.max(d, h[i] - h[j]); }); return d; }, cliff = i => !sea[i] && trees[i] < 0.5 && steep(i) >= 1.5;
+    const deep = i => { if (!thicket) return false; let n = 0, all = 0; near(i, 2, j => { all++; if (trees[j] >= 0.5) n++; }); return n >= 0.6 * all; };
+    const apart = i => homes.every(d => Math.hypot(d % N - i % N, Math.floor(d / N) - Math.floor(i / N)) >= 18), game = i => { let n = 0; near(i, 16, j => { n += rabbits[j]; }); return n; };
+    for (let i = 0; i < N * N; i++) if (k[i]) { there.push(i); k[i] = 0; }
+    for (const i of there) {   // a pair whose ledge is gone moves to the nearest one
+      let at = cliff(i) && apart(i) ? i : -1, least = 99;
+      if (at < 0) near(i, 16, j => { const d = Math.hypot(j % N - i % N, Math.floor(j / N) - Math.floor(i / N)); if (d < least && cliff(j) && apart(j)) { least = d; at = j; } });
+      if (at >= 0) { k[at] = 1; homes.push(at); }
+    }
+    if (!there.length && (age - EAGLE) % 50 === 0) {   // one pair comes over the sea when there is enough to eat
+      let best = -1, most = 19; for (let i = 0; i < N * N; i++) if (cliff(i)) { const n = game(i); if (n > most) { most = n; best = i; } }
+      if (best >= 0) { k[best] = 1; homes.push(best); }
+    }
+    for (const i of [...homes]) {
+      let caught = 0;
+      near(i, 16, j => {
+        if (rabbits[j] && hash(j, age * 7 + i, SEED + 20940) < 1 / 25) { rabbits[j] = 0; caught++; }
+        if (cats[j] && hash(j, age * 7 + i, SEED + 20941) < 1 / 10 && !deep(j)) { cats[j] = 0; caught++; }
+        if (owls[j] && hash(j, age * 7 + i, SEED + 20942) < 1 / 100 && !deep(j)) { owls[j] = 0; caught++; }
+        if (squirrels && squirrels[j] && hash(j, age * 7 + i, SEED + 20943) < 1 / 40 && !deep(j)) { squirrels[j] = 0; caught++; }
+      });
+      if ((!caught && hash(i, age, SEED + 20944) < 1 / 10) || hash(i, age, SEED + 20945) < 1 / 25) { k[i] = 0; homes.splice(homes.indexOf(i), 1); continue; }
+      if (!caught) {   // nothing to eat here: fly to the best hunting ground of 12 ledges within 40 cells
+        homes.splice(homes.indexOf(i), 1); let to = i, most = game(i);
+        for (let n = 0; n < 12; n++) { const j = away(i, 40, age, SEED + 20950 + 2 * n); if (j < 0 || !cliff(j) || !apart(j)) continue; const g = game(j); if (g > most) { most = g; to = j; } }
+        k[i] = 0; k[to] = 1; homes.push(to);
+      }
+      if (caught >= 2 && hash(i, age, SEED + 20946) < 1 / 4) {
+        const free = []; near(i, 40, j => { if (cliff(j) && apart(j)) free.push(j); });
+        if (free.length) { const j = free[Math.floor(hash(i, age, SEED + 20947) * free.length)]; k[j] = 1; homes.push(j); }
+      }
+    }
+  }
+
   // Rule 42, rabbits: families that dig in soft ground, eat shore plants and moss, and bite off young trees.
   const RABBIT = 260;
-  function nibble(w, age) {
-    const { h, s: sea, soil, plants, moss, trees, ponds } = w, k = w.rabbits ??= new Uint8Array(N * N), to = drain(h, sea).to, old = [];
-    const ok = i => !sea[i] && plants[i] + moss[i] >= 0.4 && soil[i] >= 0.5 && h[i] > 2 && h[i] - (sea[to[i]] ? 0 : h[to[i]]) <= 2 && !(ponds && ponds[i]);
+  // Rule 93, rabbits of the heath: they also eat heather and dig in its poor soil, and where they do so the soil stays poor. No tree seedling grows up there.
+  const WARREN = 1300;
+  function nibble(w, age, heath) {
+    const { h, s: sea, soil, plants, moss, trees, ponds, heather: e } = w, wild = i => heath && e[i] >= 0.3, k = w.rabbits ??= new Uint8Array(N * N), to = drain(h, sea).to, old = [];
+    const ok = i => !sea[i] && plants[i] + moss[i] + (wild(i) ? e[i] : 0) >= 0.4 && soil[i] >= (wild(i) ? 0.3 : 0.5) && h[i] > 2 && h[i] - (sea[to[i]] ? 0 : h[to[i]]) <= 2 && !(ponds && ponds[i]);
     for (let i = 0; i < N * N; i++) if (k[i]) old.push(i);
     if (!old.length && (age - RABBIT) % 100 === 0) {
       const place = []; for (let i = 0; i < N * N; i++) if (ok(i)) place.push(i);
@@ -1441,6 +1608,7 @@
     }
     for (const i of old) {
       if (!ok(i) || hash(i, age, SEED + 20151) < 0.05) { k[i] = 0; continue; }
+      if (wild(i)) { e[i] *= 0.97; if (soil[i] > 0.4) soil[i] -= 0.03; }
       plants[i] *= 0.95; moss[i] *= 0.95; if (trees[i] < 0.3) trees[i] *= 0.5;
       if (hash(i, age, SEED + 20152) < 0.2) {
         const free = []; near(i, 5, j => { if (!k[j] && ok(j)) free.push(j); });
@@ -1468,6 +1636,24 @@
     MOVE.forEach((k, n) => { const g = w[k], old = were[GROW.length + n]; if (g) for (let i = 0; i < N * N; i++) if (g[i] > 0 && !(old && old[i] > 0) && hash(i, age, SEED + 44000 + n) < lost) g[i] = 0; });
   }
 
+  // Rule 88, reef growers: small robots of the island that mine stone out of sea water. A steel frame under a weak current from the Sun gathers lime, and a
+  // reef grows on it. This is real: Wolf Hilbertz made such stone in the 1970s, and it mends itself while the current flows. The robots set a frame two cells
+  // out, where the waves take most, and charge it for 40 ages. They can feed 12 at once. Then they move on, and each storm takes a tenth of an old reef.
+  // Behind a reef the waves take half as much.
+  const REEF = 1080; let shield = null;
+  function accrete(w, age) {
+    const { s: sea, rock } = w, r = w.reef ??= new Float32Array(N * N), coast = i => { let n = 0; for (let k = 0; k < 8; k++) n += sea[i + DY[k] * N + DX[k]]; return n; };
+    w.frames = (w.frames ?? []).filter(([i, since]) => sea[i] && age - since < 40);
+    const live = new Set(w.frames.map(f => f[0])), wild = storm(age);
+    for (let i = 0; i < N * N; i++) if (r[i]) { if (!sea[i]) r[i] = 0; else if (live.has(i)) r[i] += 0.05 * (1 + 0.3 * sun(age)) * (1 - r[i]); else if (wild && (r[i] *= 0.9) < 0.1) r[i] = 0; }
+    const cover = () => { shield = w.shield = new Uint8Array(N * N); for (let i = 0; i < N * N; i++) if (r[i] > 0.4) near(i, 4, j => { if (!sea[j]) shield[j] = 1; }); };
+    cover(); if (w.frames.length >= 12 || age % 3) return;
+    const need = new Float32Array(N * N), out = [];
+    for (let i = N; i < N * N - N; i++) if (!sea[i]) { const n = coast(i); if (n && !shield[i] && !w.frames.some(([f]) => Math.hypot(f % N - i % N, Math.floor(f / N) - Math.floor(i / N)) < 5)) need[i] = n * rock[i]; }
+    for (let i = 3 * N; i < N * N - 3 * N; i++) { const x = i % N; if (!sea[i] || r[i] || x < 3 || x > N - 4 || coast(i) < 8) continue; let sum = 0; near(i, 3, j => { sum += need[j]; }); if (sum) out.push([sum, i]); }
+    if (!out.length) return; const [, i] = out.reduce((a, b) => b[0] > a[0] ? b : a); w.frames.push([i, age]); r[i] = 0.02;
+  }
+
   // Rule 5, waves: the sea wears down every cell it touches, faster in soft rock. Changes h, sea and plants in place.
   function waves(h, sea, soft, plants, banks, dune, grass, calm) {
     const drowned = []; let cut = 0;   // cut: how much ground the waves took, for rule 21
@@ -1477,6 +1663,7 @@
       for (let k = 0; k < 8; k++) { const j = i + DY[k] * N + DX[k]; open += sea[j] * (banks ? 1 - 0.7 * banks[j] : 1) * (grass ? 1 - 0.4 * grass[j] : 1); }
       if (!open) continue;
       if (calm && calm[i]) open *= 0.7;
+      if (shield && shield[i]) open *= 0.5;
       if (dune) open *= 1 - (made ? 0.75 : 0.6) * dune[i];
       cut += Math.min(h[i], 0.6 * (open / 8) * soft[i]);
       h[i] -= 0.6 * (open / 8) * soft[i];
@@ -1547,15 +1734,37 @@
     }
   }
 
+  // Rule 90, frog saunas: robots stack bricks with holes in the sun beside a pond. Real ones, warmed by the sun, have been shown to help frogs in Australia shake off
+  // a deadly skin fungus. Here a frog within 4 cells of a sauna gets over a lean year far more easily, and does with half as many crickets.
+  const SAUNA = 1160;
+  function stack(w, age) {
+    const { s: sea, ponds: p, crickets: c } = w, list = w.saunas ??= [], hot = w.warm ??= new Uint8Array(N * N);
+    const wet = i => { let n = 0; near(i, 3, j => { if (p[j]) n++; }); return n; };
+    w.saunas = list.filter(i => !sea[i] && !p[i] && wet(i));
+    if (age % 10 === 0 && w.saunas.length < 12) {
+      let best = -1, most = 0;
+      for (let i = 0; i < N * N; i++) if (!sea[i] && !p[i] && !(w.trees?.[i] > 0.5) && wet(i)) {
+        if (w.saunas.some(j => Math.hypot(i % N - j % N, Math.floor(i / N) - Math.floor(j / N)) < 12)) continue;
+        let food = 0; near(i, 4, j => { if (c[j] >= 0.5) food += c[j]; }); if (food > most) { most = food; best = i; }
+      }
+      if (best >= 0) w.saunas.push(best);
+    }
+    hot.fill(0); for (const i of w.saunas) near(i, 4, j => { hot[j] = 1; });
+    // A robot carries spawn in a bucket from a pond that has some to one sauna a year whose frogs are gone.
+    const t = w.tadpoles, f = w.frogs; if (!t || !t.some(v => v)) return;
+    const empty = w.saunas.filter(i => { let n = f[i] || t[i]; near(i, 4, j => { n += f[j] + t[j]; }); return !n; });
+    if (empty.length) near(empty[age % empty.length], 3, j => { if (p[j]) t[j] = 1; });
+  }
+
   // Rule 32, frogs: tadpoles need a pond, grown frogs need green ground with crickets close to one.
   const FROG = 160;
   function croak(w, age) {
     const { sea, ponds: p, crickets: c, frogs: f, tadpoles: t } = { ...w, sea: w.s }, covers = [w.plants, w.stonecrop, w.moss, w.heather, w.lichen, w.bush, w.trees];
     const close = new Uint8Array(N * N), strong = []; let any = false;
     for (let i = 0; i < N * N; i++) if (p[i]) { close[i] = 1; near(i, 4, j => { close[j] = 1; }); }
-    const suits = i => { if (!close[i] || sea[i] || p[i] || c[i] < 1) return false; let sum = 0; for (const k of covers) if (k) sum += k[i]; return sum > 0.5; };
+    const hot = w.warm, suits = i => { if (!close[i] || sea[i] || p[i] || c[i] < (hot?.[i] ? 0.5 : 1)) return false; let sum = 0; for (const k of covers) if (k) sum += k[i]; return sum > 0.5; };
     for (let i = 0; i < N * N; i++) if (f[i]) {
-      f[i] = suits(i) ? Math.min(c[i] / 2, (made ? 1.8 : 1.3) * f[i]) : (made ? 0.5 : 0.7) * f[i];
+      f[i] = suits(i) ? Math.min(c[i] / 2, (made ? 1.8 : 1.3) * f[i]) : (hot?.[i] ? 0.9 : made ? 0.5 : 0.7) * f[i];
       if (f[i] < 0.1 || sea[i]) f[i] = 0; else any = true;
     }
     for (let i = 0; i < N * N; i++) if (t[i]) { if (p[i]) near(i, 4, j => { if (!f[j] && suits(j)) { f[j] = 0.2; any = true; } }); t[i] = 0; }
@@ -1633,12 +1842,8 @@
 
   // Rule 27, bad weather: which kind an age has, and what drought, fire and the wind of a storm do. The waves of a storm are in step().
   const WEATHER = 200;
-  // Rule 86, the warm and the cold sea: like El Nino and La Nina, the sea swings every 2 to 7 ages. Droughts come only in the warmest quarter of the ages, storms only in the coldest.
-  // There is as much bad weather as before, but it comes in clumps. A warm sea also thins the kelp.
-  const SWING = 1020, swing = age => Math.sin(age * 2 * Math.PI / 4.7) + Math.sin(age * 2 * Math.PI / 3.3 + 1) + 0.8 * Math.sin(age * 2 * Math.PI / 13.1 + 2), WARM = 0.81;
-  const sea = age => !swinging || age < SWING ? 0 : swing(age) > WARM ? 1 : swing(age) < -WARM ? -1 : 0;   // 1 warm, -1 cold
-  const drought = age => age >= WEATHER && hash(age, 7, SEED + 20060) < (swinging && age >= SWING ? sea(age) > 0 ? 0.2 : 0 : 0.05);
-  const storm = age => age >= WEATHER && hash(age, 7, SEED + 20061) < (swinging && age >= SWING ? sea(age) < 0 ? 0.2 : 0 : 0.05);
+  const drought = age => age >= WEATHER && hash(age, 7, SEED + 20060) < 0.05;
+  const storm = age => age >= WEATHER && hash(age, 7, SEED + 20061) < 0.05;
   // Rule 31, ponds: where a river hardly drops, fresh water stands still. 1 dries out in a drought, 2 keeps its water.
   function ponds(h, sea, dry) {
     const { flow, to, order, count } = drain(h, sea), p = new Uint8Array(N * N);
@@ -1727,5 +1932,5 @@
     return { land: w.count, rivers: mouths.filter(m => m >= 0.02).length, largest: mouths[0], top: [top % N, (top / N) | 0], height: h[top] };
   }
 
-  root.Island = { senses, agree, sway, SLIM, SMALL, swim, offshore, leave, come, calling, want, match, take, put, N, STEPS, bowl, strike, birth, drain, shower, bare, dust, AGAVE, store, SNAKE, slither, shade, topple, meadow, tear, nibble, prowl, gnaw, hoot, sun, warm, field, stray, rain, rock, ARRIVE, land, birds, spread, waves, film, creep, CROP, stonecrop, roll, SPORES, moisten, HEATH, heather, blow, CRUST, crust, BUSH, thicket, HOME, thickets, hop, slide, decay, fly, BEE, buzz, CRAB, beach, scuttle, settleSand, WORM, burrow, TREE, forest, LIZARD, bask, ooze, regrow, gather, steer, remember, KNOWN, hire, COMMANDS, command, carries, compute, SNAIL, graze, TORTOISE, plod, drought, storm, parch, burn, MUSSEL, cling, DUNE, bind, live, flutter, HUNT, hunt, cover, measure, coast: h => Uint8Array.from(h, v => v <= 0 ? 1 : 0) };
+  root.Island = { pool, wake, speak, falls, drought, loud, month, GLOW, ANTENNA, MAST, senses, agree, sway, SLIM, SMALL, swim, offshore, leave, come, calling, want, match, take, put, N, STEPS, bowl, strike, birth, drain, shower, bare, dust, AGAVE, store, SNAKE, slither, shade, topple, meadow, tear, nibble, prowl, gnaw, hoot, sun, warm, field, stray, rain, rock, ARRIVE, land, birds, spread, waves, film, creep, CROP, stonecrop, roll, SPORES, moisten, HEATH, heather, blow, CRUST, crust, BUSH, thicket, HOME, thickets, hop, slide, decay, fly, BEE, buzz, CRAB, beach, scuttle, settleSand, WORM, burrow, TREE, forest, LIZARD, bask, ooze, regrow, gather, steer, remember, KNOWN, hire, COMMANDS, command, carries, compute, SNAIL, graze, TORTOISE, plod, drought, storm, parch, burn, MUSSEL, cling, DUNE, bind, live, flutter, HUNT, hunt, cover, measure, coast: h => Uint8Array.from(h, v => v <= 0 ? 1 : 0) };
 })(typeof self !== 'undefined' ? self : globalThis);
